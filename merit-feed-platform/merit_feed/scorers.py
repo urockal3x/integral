@@ -1,10 +1,33 @@
 from collections import defaultdict
 from typing import List
-from .models import PostCandidate, AlgorithmWeights
+from .models import PostCandidate, AlgorithmWeights, TopicROIRecord
+
+
+COIN_FLIP_BRIER = 0.25
 
 
 def _clamp(val: float, lo: float, hi: float) -> float:
     return max(lo, min(hi, val))
+
+
+def calibration_skill(brier_score: float) -> float:
+    """Maps a Brier score to skill: 1.0 = perfect, 0.0 = coin flip, negative = worse than a coin flip."""
+    return _clamp((COIN_FLIP_BRIER - brier_score) / COIN_FLIP_BRIER, -1.0, 1.0)
+
+
+def topic_skill(record: TopicROIRecord, weights: AlgorithmWeights) -> float:
+    """
+    Blends an author's record in one topic into a single skill number:
+    prediction-market ROI, stock alpha, and (when available) prediction-market calibration.
+    """
+    parts = [
+        (_clamp(record.prediction_roi, -0.80, 2.50), weights.prediction_roi_weight),
+        (_clamp(record.stock_alpha, -0.80, 2.50), weights.stock_alpha_weight),
+    ]
+    if record.brier_score is not None and record.prediction_trades > 0 and weights.calibration_weight > 0:
+        parts.append((calibration_skill(record.brier_score), weights.calibration_weight))
+    w_sum = max(1e-6, sum(w for _, w in parts))
+    return sum(v * w for v, w in parts) / w_sum
 
 
 class PhoenixEngagementScorer:
@@ -35,8 +58,9 @@ class PhoenixEngagementScorer:
 
 class TopicMarketROIScorer:
     """
-    Ties For You reach to the author's verified Prediction & Stock Market ROI
-    strictly within the topic of the post, with Bayesian sample-size shrinkage.
+    Ties For You reach to the author's verified skill strictly within the topic of the post:
+    prediction-market ROI, stock alpha, and prediction-market calibration (Brier score),
+    with Bayesian sample-size shrinkage.
     """
 
     def score(self, candidates: List[PostCandidate], weights: AlgorithmWeights) -> List[PostCandidate]:
@@ -47,27 +71,18 @@ class TopicMarketROIScorer:
             if topic_roi is not None:
                 n_total = topic_roi.prediction_trades + topic_roi.stock_trades
                 conf = n_total / (n_total + max(1, weights.shrinkage_k))
-                pred_r = _clamp(topic_roi.prediction_roi, -0.80, 2.50)
-                stock_r = _clamp(topic_roi.stock_alpha, -0.80, 2.50)
-                w_sum = max(1e-6, weights.prediction_roi_weight + weights.stock_alpha_weight)
-                topic_blended_roi = (
-                    pred_r * weights.prediction_roi_weight + stock_r * weights.stock_alpha_weight
-                ) / w_sum
+                topic_blended_roi = topic_skill(topic_roi, weights)
             else:
+                n_total = 0
                 conf = 0.0
                 topic_blended_roi = 0.0
+            c.sample_size = n_total
+            c.confidence = conf
 
             # Optional cross-topic spillover if strictness < 1.0
             global_roi = 0.0
             if author and author.topic_rois and weights.topic_match_strictness < 1.0:
-                vals = [
-                    (
-                        _clamp(r.prediction_roi, -0.80, 2.50) * weights.prediction_roi_weight
-                        + _clamp(r.stock_alpha, -0.80, 2.50) * weights.stock_alpha_weight
-                    )
-                    / max(1e-6, weights.prediction_roi_weight + weights.stock_alpha_weight)
-                    for r in author.topic_rois.values()
-                ]
+                vals = [topic_skill(r, weights) for r in author.topic_rois.values()]
                 global_roi = sum(vals) / len(vals)
 
             effective_roi = (
@@ -79,7 +94,7 @@ class TopicMarketROIScorer:
             c.roi_multiplier = multiplier
             c.final_score = c.base_score * multiplier
             c.trace.append(
-                f"Scorer: TopicMarketROI -> conf={conf:.2f}, eff_roi={effective_roi:+.1%}, "
+                f"Scorer: TopicMarketROI -> n={n_total}, conf={conf:.2f}, eff_roi={effective_roi:+.1%}, "
                 f"multiplier={multiplier:.2f}x"
             )
         return candidates

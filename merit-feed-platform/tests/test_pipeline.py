@@ -1,3 +1,7 @@
+from dataclasses import FrozenInstanceError
+
+import pytest
+
 from merit_feed import (
     ActionProbabilities,
     AgeAndDedupFilter,
@@ -7,6 +11,7 @@ from merit_feed import (
     MarketROIOracleHydrator,
     PhoenixEngagementScorer,
     PhoenixSimClustersSource,
+    Pick,
     PostCandidate,
     PostScoringAdjuster,
     ThunderInNetworkSource,
@@ -75,3 +80,63 @@ def test_48h_age_filter_drops_stale_posts():
     ]
     ranked = _make_pipeline(posts, authors).run("viewer", {"a1"}, AlgorithmWeights())
     assert [p.post_id for p in ranked] == ["fresh"]
+
+
+def test_better_calibration_ranks_higher_with_same_roi():
+    authors = {
+        "calibrated": AuthorProfile(
+            "calibrated", "@Cal", "Calibrated", 5000,
+            topic_rois={"Macro & Fed": TopicROIRecord("Macro & Fed", 0.30, 30, 0.10, 20, brier_score=0.10)},
+        ),
+        "lucky": AuthorProfile(
+            "lucky", "@Lucky", "Lucky", 5000,
+            topic_rois={"Macro & Fed": TopicROIRecord("Macro & Fed", 0.30, 30, 0.10, 20, brier_score=0.30)},
+        ),
+    }
+    actions = ActionProbabilities(0.06, 0.03, 0.01, 0.02, 0.02, 0.03, 0.10, 0.002, 0.0001)
+    posts = [
+        PostCandidate("p_cal", "calibrated", "FOMC rates call", 2.0, "", "Macro & Fed", actions=actions),
+        PostCandidate("p_lucky", "lucky", "FOMC rates call", 2.0, "", "Macro & Fed", actions=actions),
+    ]
+    ranked = _make_pipeline(posts, authors).run("viewer", {"calibrated", "lucky"}, AlgorithmWeights())
+    by_id = {p.post_id: p for p in ranked}
+    assert ranked[0].post_id == "p_cal"
+    assert by_id["p_cal"].roi_multiplier > by_id["p_lucky"].roi_multiplier
+
+
+def test_sample_size_and_confidence_are_exposed():
+    authors = {
+        "a1": AuthorProfile(
+            "a1", "@A1", "A1", 1000,
+            topic_rois={"Macro & Fed": TopicROIRecord("Macro & Fed", 0.20, 6, 0.10, 4)},
+        ),
+    }
+    posts = [PostCandidate("p", "a1", "Fed FOMC rates", 1.0, "", "Macro & Fed")]
+    ranked = _make_pipeline(posts, authors).run("viewer", {"a1"}, AlgorithmWeights(shrinkage_k=10))
+    assert ranked[0].sample_size == 10
+    assert abs(ranked[0].confidence - 0.5) < 1e-9
+
+
+def test_pick_requires_a_written_thesis():
+    with pytest.raises(ValueError):
+        Pick(market="Kalshi: Fed holds in March", side="No", price_at_post="22¢", thesis="trust me")
+
+
+def test_live_pick_is_allowed_and_locked():
+    pick = Pick(
+        market="Chiefs vs. Bills",
+        side="Chiefs -3.5",
+        price_at_post="-110",
+        thesis="Bills' secondary is gassed and the Chiefs just got the ball back with two timeouts.",
+        live=True,
+    )
+    assert pick.live and pick.posted_at is not None
+    with pytest.raises(FrozenInstanceError):
+        pick.price_at_post = "+150"
+
+
+def test_ordinary_posts_need_no_pick():
+    authors = {"a1": AuthorProfile("a1", "@A1", "A1", 1000)}
+    posts = [PostCandidate("live", "a1", "TOUCHDOWN!!", 0.1, "", "Macro & Fed")]
+    ranked = _make_pipeline(posts, authors).run("viewer", {"a1"}, AlgorithmWeights())
+    assert [p.post_id for p in ranked] == ["live"] and ranked[0].pick is None

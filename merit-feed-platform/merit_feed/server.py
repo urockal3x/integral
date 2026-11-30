@@ -1,8 +1,9 @@
 from dataclasses import asdict
+from datetime import datetime, timedelta, timezone
 from typing import Dict, List, Optional
 
 try:
-    from fastapi import FastAPI
+    from fastapi import FastAPI, HTTPException
     from pydantic import BaseModel
 except ImportError:  # Allows running core pipeline tests without FastAPI installed
     FastAPI = None
@@ -12,6 +13,7 @@ from .models import (
     ActionProbabilities,
     AlgorithmWeights,
     AuthorProfile,
+    Pick,
     PostCandidate,
     TopicROIRecord,
 )
@@ -64,6 +66,13 @@ def build_demo_state():
             source="",
             explicit_topic="AI & Semis",
             actions=ActionProbabilities(0.08, 0.04, 0.02, 0.03, 0.03, 0.04, 0.14, 0.002, 0.0001),
+            pick=Pick(
+                market="Polymarket: TSMC beats Q4 revenue guidance",
+                side="Yes",
+                price_at_post="64¢",
+                thesis="CoWoS capacity checks and HBM3e orders point to upside the market isn't pricing in.",
+                posted_at=datetime.now(timezone.utc) - timedelta(hours=2.4),
+            ),
         ),
         PostCandidate(
             post_id="p2",
@@ -92,10 +101,18 @@ if FastAPI is not None:
     AUTHORS, POSTS = build_demo_state()
     WEIGHTS = AlgorithmWeights()
 
+    class PickRequest(BaseModel):
+        market: str
+        side: str
+        price_at_post: str
+        thesis: str
+        live: bool = False  # posted after the event started; graded at the live price
+
     class CreatePostRequest(BaseModel):
         author_id: str
         text: str
         explicit_topic: Optional[str] = None
+        pick: Optional[PickRequest] = None  # omit for ordinary posts and live commentary
 
     @app.get("/api/for-you")
     def get_for_you(viewer_id: str = "viewer_1", top_k: int = 20):
@@ -110,6 +127,20 @@ if FastAPI is not None:
 
     @app.post("/api/posts")
     def create_post(req: CreatePostRequest):
+        pick = None
+        if req.pick is not None:
+            try:
+                # posted_at is always set here by the server, never by the client, so picks can't be backdated.
+                pick = Pick(
+                    market=req.pick.market,
+                    side=req.pick.side,
+                    price_at_post=req.pick.price_at_post,
+                    thesis=req.pick.thesis,
+                    live=req.pick.live,
+                    posted_at=datetime.now(timezone.utc),
+                )
+            except ValueError as e:
+                raise HTTPException(status_code=422, detail=str(e))
         post = PostCandidate(
             post_id=f"p_{len(POSTS) + 1}",
             author_id=req.author_id,
@@ -118,6 +149,7 @@ if FastAPI is not None:
             source="",
             explicit_topic=req.explicit_topic,
             actions=ActionProbabilities(0.06, 0.03, 0.015, 0.02, 0.02, 0.03, 0.12, 0.002, 0.0001),
+            pick=pick,
         )
         POSTS.append(post)
         return {"status": "created", "post_id": post.post_id}

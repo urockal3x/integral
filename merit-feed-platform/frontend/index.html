@@ -70,6 +70,41 @@
           </div>
           <div id="composeAuthorPreview" class="mb-3 px-3 py-2 rounded-xl bg-slate-950/70 border border-slate-800 text-xs text-slate-300 flex flex-wrap items-center justify-between gap-2"></div>
           <textarea id="composeText" rows="2" placeholder="Share a thesis, prediction market call, or equity breakdown..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500 mb-3"></textarea>
+
+          <!-- Optional graded pick. Ordinary posts (including live commentary) don't need one. -->
+          <label class="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer mb-2">
+            <input id="composeAttachPick" type="checkbox" class="rounded border-slate-700 bg-slate-950 text-indigo-600" />
+            Attach a pick (graded, counts toward your track record)
+          </label>
+          <div id="composePickFields" class="hidden mb-3 p-3 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+              <div>
+                <label for="pickMarket" class="block text-slate-400 font-medium mb-1">Market</label>
+                <input id="pickMarket" type="text" placeholder="Kalshi: Fed holds in March" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100 placeholder-slate-600 focus:outline-none focus:border-indigo-500" />
+              </div>
+              <div>
+                <label for="pickSide" class="block text-slate-400 font-medium mb-1">Side</label>
+                <input id="pickSide" type="text" placeholder="No / Chiefs -3.5 / Long NVDA" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100 placeholder-slate-600 focus:outline-none focus:border-indigo-500" />
+              </div>
+              <div>
+                <label for="pickPrice" class="block text-slate-400 font-medium mb-1">Price / odds right now</label>
+                <input id="pickPrice" type="text" placeholder="22¢ / -110 / $912.40" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100 font-mono placeholder-slate-600 focus:outline-none focus:border-indigo-500" />
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <label for="pickThesis" class="text-slate-400 font-medium">Thesis (required)</label>
+                <span id="pickThesisCount" class="font-mono text-slate-500">0 / 20</span>
+              </div>
+              <textarea id="pickThesis" rows="2" placeholder="Why you're taking this side..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-indigo-500"></textarea>
+            </div>
+            <label class="inline-flex items-center gap-2 text-xs text-slate-400 cursor-pointer">
+              <input id="pickLive" type="checkbox" class="rounded border-slate-700 bg-slate-950 text-indigo-600" />
+              Live pick (event already started; graded at the live price above)
+            </label>
+            <p class="text-[11px] text-slate-500">Picks are timestamped and locked when you publish. They can't be edited or backdated.</p>
+          </div>
+
           <div class="flex flex-wrap items-center justify-between gap-2">
             <label class="inline-flex items-center gap-2 text-xs text-slate-400 cursor-pointer">
               <input id="composeHighEngagement" type="checkbox" class="rounded border-slate-700 bg-slate-950 text-indigo-600" />
@@ -202,7 +237,7 @@
             </div>
             <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800">
               <div class="font-semibold text-amber-400 mb-1">3. Phoenix + TopicMarketROIScorer</div>
-              <p class="text-slate-300 leading-relaxed">Multiplies <code class="text-slate-200">PhoenixEngagementScorer</code> (reply 13.5, mutual reply 15, copy-link 14, quote 8, like 0.5, report -234) by <code class="text-slate-200">M_ROI</code> with Bayesian sample-size shrinkage <code class="text-slate-200">n / (n + k)</code>.</p>
+              <p class="text-slate-300 leading-relaxed">Multiplies <code class="text-slate-200">PhoenixEngagementScorer</code> (reply 13.5, mutual reply 15, copy-link 14, quote 8, like 0.5, report -234) by <code class="text-slate-200">M_ROI</code>, which blends topic prediction ROI, stock alpha and calibration (Brier score), with Bayesian sample-size shrinkage <code class="text-slate-200">n / (n + k)</code>.</p>
             </div>
             <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800">
               <div class="font-semibold text-rose-400 mb-1">4. Filters &amp; Post-Scoring Adjustments</div>
@@ -240,6 +275,15 @@
             </div>
             <input id="sliderPredWeight" type="range" min="0" max="100" step="5" value="55" class="w-full" />
             <p class="text-[11px] text-slate-500 mt-0.5">Stock Market Alpha Weight auto-balances to <span id="valStockWeight">45%</span></p>
+          </div>
+
+          <div>
+            <div class="flex justify-between mb-1">
+              <span class="text-slate-300 font-medium">Calibration Weight (Brier)</span>
+              <span id="valCalibWeight" class="font-mono text-sky-300">30%</span>
+            </div>
+            <input id="sliderCalibWeight" type="range" min="0" max="100" step="5" value="30" class="w-full" />
+            <p class="text-[11px] text-slate-500 mt-0.5">Rewards accurate forecasters, not just profitable ones</p>
           </div>
 
           <div>
@@ -408,7 +452,15 @@
         topic: "Macro & Fed",
         ageHours: 3.1,
         text: "Kalshi FOMC hold odds at 78% underprice core services disinflation in Q1. Front-end 2Y yields look mispriced by ~18 bps.",
-        actions: { like: 0.07, reply: 0.035, mutualReply: 0.02, repost: 0.025, quote: 0.025, copyLink: 0.035, dwell2m: 0.13, notInterested: 0.002, report: 0.0001 }
+        actions: { like: 0.07, reply: 0.035, mutualReply: 0.02, repost: 0.025, quote: 0.025, copyLink: 0.035, dwell2m: 0.13, notInterested: 0.002, report: 0.0001 },
+        pick: {
+          market: "Kalshi: Fed holds rates at March FOMC",
+          side: "No",
+          price: "22¢",
+          thesis: "Core services disinflation is running ahead of the Fed's projections, so a cut is more likely than 22% implies.",
+          live: false,
+          postedAt: new Date(Date.now() - 3.1 * 3600 * 1000).toISOString()
+        }
       },
       {
         id: "p4",
@@ -432,15 +484,25 @@
         topic: "Crypto & DeFi",
         ageHours: 5.0,
         text: "L2 sequencer fee compression post-upgrade is shifting MEV capture back to base-layer validators. Polymarket ETH/BTC ratio contract looks attractive.",
-        actions: { like: 0.07, reply: 0.03, mutualReply: 0.018, repost: 0.022, quote: 0.02, copyLink: 0.03, dwell2m: 0.11, notInterested: 0.002, report: 0.0001 }
+        actions: { like: 0.07, reply: 0.03, mutualReply: 0.018, repost: 0.022, quote: 0.02, copyLink: 0.03, dwell2m: 0.11, notInterested: 0.002, report: 0.0001 },
+        pick: {
+          market: "Polymarket: ETH/BTC ratio above 0.04 on Dec 31",
+          side: "Yes",
+          price: "41¢",
+          thesis: "Fee compression on L2s pushes value back to ETH validators, which should lift ETH against BTC into year end.",
+          live: false,
+          postedAt: new Date(Date.now() - 5.0 * 3600 * 1000).toISOString()
+        }
       }
     ];
+    POSTS.forEach(p => { if (p.pick) Object.freeze(p.pick); });
 
     let state = {
       activeTab: "feed",
       selectedTopic: "All",
       roiStrength: 1.8,
       predWeight: 0.55,
+      calibWeight: 0.30,
       strictness: 1.0,
       shrinkageK: 10,
       oonDiscount: 0.75,
@@ -449,10 +511,38 @@
 
     let reachChart = null;
 
+    const MIN_THESIS_CHARS = 20;
+    const COIN_FLIP_BRIER = 0.25;
     const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    // Brier score -> skill: 1 = perfect, 0 = coin flip, negative = worse than a coin flip.
+    function calibrationSkill(brier) {
+      return clamp((COIN_FLIP_BRIER - brier) / COIN_FLIP_BRIER, -1, 1);
+    }
+
+    // Blends one topic record into a single skill number: prediction ROI, stock alpha,
+    // and calibration when the author has resolved prediction markets. Mirrors topic_skill() in merit_feed/scorers.py.
+    function topicSkill(r) {
+      const parts = [
+        [clamp(r.predRoi, -0.8, 2.5), state.predWeight],
+        [clamp(r.stockAlpha, -0.8, 2.5), 1.0 - state.predWeight]
+      ];
+      if (r.brier != null && r.predTrades > 0 && state.calibWeight > 0) {
+        parts.push([calibrationSkill(r.brier), state.calibWeight]);
+      }
+      const wSum = Math.max(1e-6, parts.reduce((acc, [, w]) => acc + w, 0));
+      return parts.reduce((acc, [v, w]) => acc + v * w, 0) / wSum;
+    }
+
+    function fmtTime(iso) {
+      return new Date(iso).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+    }
+
     function runPipeline() {
-      const stockWeight = 1.0 - state.predWeight;
       const scored = POSTS.filter(p => p.ageHours <= 48).map(p => {
         const author = AUTHORS[p.authorId];
         const a = p.actions;
@@ -471,17 +561,18 @@
 
         const tRoi = author.topicRois[p.topic] || null;
         let conf = 0;
+        let sampleSize = 0;
         let topicBlended = 0;
         if (tRoi) {
-          const n = tRoi.predTrades + tRoi.stockTrades;
-          conf = n / (n + state.shrinkageK);
-          topicBlended = clamp(tRoi.predRoi, -0.8, 2.5) * state.predWeight + clamp(tRoi.stockAlpha, -0.8, 2.5) * stockWeight;
+          sampleSize = tRoi.predTrades + tRoi.stockTrades;
+          conf = sampleSize / (sampleSize + state.shrinkageK);
+          topicBlended = topicSkill(tRoi);
         }
 
         let globalRoi = 0;
         const allTopics = Object.values(author.topicRois);
         if (allTopics.length > 0 && state.strictness < 1.0) {
-          globalRoi = allTopics.reduce((acc, r) => acc + clamp(r.predRoi, -0.8, 2.5) * state.predWeight + clamp(r.stockAlpha, -0.8, 2.5) * stockWeight, 0) / allTopics.length;
+          globalRoi = allTopics.reduce((acc, r) => acc + topicSkill(r), 0) / allTopics.length;
         }
 
         const effectiveRoi = state.strictness * (conf * topicBlended) + (1.0 - state.strictness) * globalRoi;
@@ -493,6 +584,7 @@
           author,
           tRoi,
           conf,
+          sampleSize,
           effectiveRoi,
           baseScore,
           roiMultiplier,
@@ -577,6 +669,23 @@
           ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">Thunder (In-Network)</span>`
           : `<span class="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">${p.roiMultiplier >= 1.6 ? "Phoenix OON Breakthrough" : "Phoenix OON"}</span>`;
 
+        const sampleLine = p.tRoi
+          ? `n = ${p.sampleSize} verified trades &bull; ${(p.conf * 100).toFixed(0)}% confidence`
+          : "No verified trades in this topic";
+
+        const pickBox = p.pick ? `
+            <div class="mb-3 p-3 rounded-xl bg-slate-950 border border-sky-500/30 text-xs space-y-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <i data-lucide="lock" class="w-3 h-3 text-sky-300"></i>
+                <span class="font-semibold text-sky-300">PICK</span>
+                <span class="font-mono text-white">${escapeHtml(p.pick.side)} @ ${escapeHtml(p.pick.price)}</span>
+                <span class="text-slate-400">&bull; ${escapeHtml(p.pick.market)}</span>
+                ${p.pick.live ? `<span class="text-[10px] px-1.5 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30">LIVE</span>` : ""}
+              </div>
+              <div class="text-slate-300"><span class="text-slate-500">Thesis:</span> ${escapeHtml(p.pick.thesis)}</div>
+              <div class="text-[10px] text-slate-500 font-mono">Locked ${fmtTime(p.pick.postedAt)}</div>
+            </div>` : "";
+
         return `
           <article class="bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-2xl p-4 sm:p-5 transition">
             <div class="flex flex-wrap items-start justify-between gap-2 mb-2.5">
@@ -602,10 +711,12 @@
                 <div class="text-[11px] px-2 py-0.5 rounded-full border inline-block mt-1 font-mono ${multBadge}">
                   ${p.roiMultiplier.toFixed(2)}x Topic ROI (${roiSummary})
                 </div>
+                <div class="text-[10px] text-slate-500 font-mono mt-1">${sampleLine}</div>
               </div>
             </div>
 
-            <p class="text-sm text-slate-200 leading-relaxed mb-3">${p.text}</p>
+            <p class="text-sm text-slate-200 leading-relaxed mb-3">${escapeHtml(p.text)}</p>
+            ${pickBox}
 
             <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-slate-800/80 text-xs text-slate-400">
               <div class="flex items-center gap-4 font-mono">
@@ -623,6 +734,7 @@
       listEl.querySelectorAll(".inspect-btn").forEach(btn => {
         btn.addEventListener("click", () => openInspector(btn.dataset.postId));
       });
+      if (window.lucide) window.lucide.createIcons();
     }
 
     function openInspector(postId) {
@@ -632,8 +744,13 @@
       body.innerHTML = `
         <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
           <div class="font-semibold text-white mb-1">${p.author.name} (${p.author.handle}) &mdash; ${p.topic}</div>
-          <p class="text-slate-400">${p.text}</p>
+          <p class="text-slate-400">${escapeHtml(p.text)}</p>
         </div>
+        ${p.pick ? `
+        <div class="p-3 rounded-xl bg-slate-950 border border-sky-500/30 font-mono">
+          <div class="flex justify-between"><span class="text-slate-400">Pick (locked)</span><span class="text-sky-300">${escapeHtml(p.pick.side)} @ ${escapeHtml(p.pick.price)}${p.pick.live ? " &bull; LIVE" : ""}</span></div>
+          <div class="flex justify-between mt-1"><span class="text-slate-400">Timestamped</span><span class="text-slate-200">${fmtTime(p.pick.postedAt)}</span></div>
+        </div>` : ""}
         <div class="space-y-2 font-mono">
           <div class="flex justify-between p-2 rounded-lg bg-slate-950 border border-slate-800">
             <span class="text-slate-400">1. Candidate Source</span>
@@ -652,8 +769,8 @@
             <span class="text-emerald-300">${p.author.linkedAccounts.map(a => `${a.venue} (${a.ref})`).join(" • ")}</span>
           </div>
           <div class="flex justify-between p-2 rounded-lg bg-slate-950 border border-slate-800">
-            <span class="text-slate-400">4. Topic ROI Confidence (n/(n+k))</span>
-            <span class="text-slate-200">${(p.conf * 100).toFixed(0)}% (eff. ROI ${fmtPct(p.effectiveRoi)})</span>
+            <span class="text-slate-400">4. Topic Confidence (n/(n+k))</span>
+            <span class="text-slate-200">n = ${p.sampleSize} &rarr; ${(p.conf * 100).toFixed(0)}% (eff. skill ${fmtPct(p.effectiveRoi)})</span>
           </div>
           <div class="flex justify-between p-2 rounded-lg bg-slate-950 border border-slate-800">
             <span class="text-slate-400">5. Topic-Tied ROI Multiplier</span>
@@ -711,7 +828,8 @@
           rows.push({ author: a, topic, ...r });
         });
       });
-      rows.sort((a, b) => (b.predRoi + b.stockAlpha) - (a.predRoi + a.stockAlpha));
+      // Rank on blended skill (ROI + alpha + calibration), not raw profit.
+      rows.sort((a, b) => topicSkill(b) - topicSkill(a));
 
       document.getElementById("leaderboardBody").innerHTML = rows.map(r => `
         <tr>
@@ -720,7 +838,7 @@
           <td class="py-2.5 pr-3 text-right font-mono ${r.predRoi >= 0 ? "text-emerald-400" : "text-rose-400"}">${fmtPct(r.predRoi)}</td>
           <td class="py-2.5 pr-3 text-right font-mono ${r.stockAlpha >= 0 ? "text-emerald-400" : "text-rose-400"}">${fmtPct(r.stockAlpha)}</td>
           <td class="py-2.5 pr-3 text-right font-mono text-slate-300">${r.predTrades + r.stockTrades}</td>
-          <td class="py-2.5 text-right font-mono text-slate-300">${r.brier.toFixed(2)}</td>
+          <td class="py-2.5 text-right font-mono text-slate-300">${r.brier != null ? r.brier.toFixed(2) : "&mdash;"}</td>
         </tr>
       `).join("");
     }
@@ -832,21 +950,59 @@
         const topic = document.getElementById("composeTopic").value;
         const viralBait = document.getElementById("composeHighEngagement").checked;
 
+        // Picks need a market, side, current price and a written thesis. Ordinary posts need none of this.
+        let pick = null;
+        if (document.getElementById("composeAttachPick").checked) {
+          const market = document.getElementById("pickMarket").value.trim();
+          const side = document.getElementById("pickSide").value.trim();
+          const price = document.getElementById("pickPrice").value.trim();
+          const thesis = document.getElementById("pickThesis").value.trim();
+          if (!market || !side || !price) {
+            showToast("A pick needs a market, a side, and the current price.");
+            return;
+          }
+          if (thesis.length < MIN_THESIS_CHARS) {
+            showToast(`A pick needs a thesis of at least ${MIN_THESIS_CHARS} characters.`);
+            return;
+          }
+          pick = Object.freeze({
+            market, side, price, thesis,
+            live: document.getElementById("pickLive").checked,
+            postedAt: new Date().toISOString()
+          });
+        }
+
         POSTS.unshift({
           id: "p_" + Date.now(),
           authorId,
           topic,
           ageHours: 0.1,
           text,
+          pick,
           actions: viralBait
             ? { like: 0.20, reply: 0.05, mutualReply: 0.005, repost: 0.05, quote: 0.015, copyLink: 0.01, dwell2m: 0.04, notInterested: 0.012, report: 0.0008 }
             : { like: 0.08, reply: 0.04, mutualReply: 0.02, repost: 0.03, quote: 0.03, copyLink: 0.04, dwell2m: 0.14, notInterested: 0.002, report: 0.0001 }
         });
 
         document.getElementById("composeText").value = "";
+        ["pickMarket", "pickSide", "pickPrice", "pickThesis"].forEach(id => { document.getElementById(id).value = ""; });
+        document.getElementById("pickLive").checked = false;
+        document.getElementById("composeAttachPick").checked = false;
+        document.getElementById("composePickFields").classList.add("hidden");
+        document.getElementById("pickThesisCount").textContent = `0 / ${MIN_THESIS_CHARS}`;
         renderFeed();
         if (state.activeTab === "analytics") renderAnalytics();
         showToast("Post ranked through Home Mixer pipeline!");
+      });
+
+      document.getElementById("composeAttachPick").addEventListener("change", e => {
+        document.getElementById("composePickFields").classList.toggle("hidden", !e.target.checked);
+      });
+      document.getElementById("pickThesis").addEventListener("input", e => {
+        const n = e.target.value.trim().length;
+        const el = document.getElementById("pickThesisCount");
+        el.textContent = `${n} / ${MIN_THESIS_CHARS}`;
+        el.className = `font-mono ${n >= MIN_THESIS_CHARS ? "text-emerald-400" : "text-slate-500"}`;
       });
 
       const bindSlider = (id, handler) => {
@@ -866,6 +1022,10 @@
         document.getElementById("valPredWeight").textContent = v + "%";
         document.getElementById("valStockWeight").textContent = (100 - v) + "%";
       });
+      bindSlider("sliderCalibWeight", v => {
+        state.calibWeight = v / 100;
+        document.getElementById("valCalibWeight").textContent = v + "%";
+      });
       bindSlider("sliderStrictness", v => {
         state.strictness = v / 100;
         document.getElementById("valStrictness").textContent = v + "%";
@@ -882,11 +1042,14 @@
       document.getElementById("resetWeightsBtn").addEventListener("click", () => {
         state.roiStrength = 1.8;
         state.predWeight = 0.55;
+        state.calibWeight = 0.30;
         state.strictness = 1.0;
         state.shrinkageK = 10;
         state.oonDiscount = 0.75;
         document.getElementById("sliderRoiStrength").value = 1.8;
         document.getElementById("sliderPredWeight").value = 55;
+        document.getElementById("sliderCalibWeight").value = 30;
+        document.getElementById("valCalibWeight").textContent = "30%";
         document.getElementById("sliderStrictness").value = 100;
         document.getElementById("sliderShrinkage").value = 10;
         document.getElementById("sliderOonDiscount").value = 0.75;
@@ -926,7 +1089,7 @@
         const roiDec = clamp(roiPct / 100, -0.8, 2.5);
         const author = AUTHORS[authorId];
         if (!author.topicRois[topic]) {
-          author.topicRois[topic] = { predRoi: 0, predTrades: 0, stockAlpha: 0, stockTrades: 0, brier: 0.20 };
+          author.topicRois[topic] = { predRoi: 0, predTrades: 0, stockAlpha: 0, stockTrades: 0, brier: null };
         }
         const rec = author.topicRois[topic];
         if (kind === "prediction") {
