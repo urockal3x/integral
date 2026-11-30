@@ -2,7 +2,7 @@
 
 *Last updated: 2026-11-29. Shared working document for Alex and John (jmmclaurincs-wq on GitHub).*
 
-How to use this doc: it's the one plan both of us build toward. Product ideas live here; the ranking engine (MeritFeed, §5) lives in [`merit-feed-platform/`](../merit-feed-platform/). When we decide something, update §2. When something is still open, add it to §7.
+How to use this doc: it's the one plan both of us build toward. Product ideas live here; the ranking engine (MeritFeed, §5) lives in [`src/lib/ranking/`](../src/lib/ranking/). When we decide something, update §2. When something is still open, add it to §7.
 
 *Origin: the idea, including the sportsbook, fantasy and tailing features, is John's. Alex wrote it down and fleshed it out, and both of us build on it from here.*
 
@@ -121,25 +121,25 @@ Paid trading, betting and crypto groups mostly live on Discord today, and their 
 
 ## 5. Ranking Engine: MeritFeed
 
-*First prototype by John; we both extend it. Code: [`merit-feed-platform/`](../merit-feed-platform/).*
+*First prototype by John; we both extend it. Code: [`src/lib/ranking/`](../src/lib/ranking/). John's original demo: [`prototype/meritfeed-demo.html`](../prototype/meritfeed-demo.html).*
 
-MeritFeed is the "For You" feed ranking for Integral, and the part of the idea that's built so far. It turns "push sharps, not engagement bait" into a working algorithm: engagement still counts, but it's multiplied by the author's verified skill in the topic of the post. It has an interactive demo page. It's a prototype, so expect to reshape or replace parts of it as the rest of Integral gets built.
+MeritFeed is the "For You" feed ranking for Integral, and the part of the idea that's built so far. It turns "push sharps, not engagement bait" into a working algorithm: engagement still counts, but it's multiplied by the author's verified skill in the topic of the post. The app's home page shows it working on sample data. It's early, so expect to reshape or replace parts of it as the rest of Integral gets built.
 
 ### What it does
-1. **Gathers posts** from accounts you follow, plus accounts you don't follow that are relevant to the topic.
-2. **Filters** out duplicates and anything older than 48 hours.
-3. **Tags each post with a topic** (currently Macro & Fed, AI & Semis, Crypto & DeFi, Biotech, Energy & Commodities).
+1. **Gathers posts** from accounts you follow, plus accounts you don't follow.
+2. **Filters** out duplicates, anything older than 48 hours, delayed picks that aren't visible yet, and posts outside the selected market tab.
+3. **Uses the post's topic**, chosen by the author: NFL, NBA, MLB, NHL, college sports, soccer, Politics, Macro & Fed, Crypto, AI & Semis, Biotech, Energy, Fantasy Football and Fantasy Basketball.
 4. **Scores predicted engagement** (replies, reposts, dwell time; reports count heavily against a post). It's modeled on the structure of X's open-source ranking algorithm.
-5. **Multiplies that score by the author's verified skill in that exact topic.** The multiplier ranges from 0.15x to 4x and is shrunk toward neutral when the author has only a few trades.
+5. **Multiplies that score by the author's verified skill in that exact topic.** The multiplier ranges from 0.15x to 4x and is shrunk toward neutral when the author has only a few graded picks.
 6. **Adjusts the final order:** each extra post from the same author counts for less, and high-skill accounts you don't follow can break through to your feed.
 
 ### Pieces
 | Part | Where |
 |---|---|
-| Interactive demo page (open in a browser, no setup) | `merit-feed-platform/frontend/index.html` |
-| Python ranking pipeline | `merit-feed-platform/merit_feed/` |
-| REST API (`/api/for-you`, `/api/posts`) | `merit-feed-platform/merit_feed/server.py` |
-| Tests | `merit-feed-platform/tests/` |
+| Ranking engine (TypeScript) + tests | `src/lib/ranking/` |
+| Skill math (CLV, calibration, fantasy) + tests | `src/lib/scoring/` |
+| Feed page with sample data | `src/app/page.tsx` |
+| John's original interactive demo (frozen) | `prototype/meritfeed-demo.html` |
 
 ### How it lines up with the ideas above
 | Integral idea | MeritFeed today |
@@ -147,21 +147,21 @@ MeritFeed is the "For You" feed ranking for Integral, and the part of the idea t
 | "Skin in the game": take only counts where you have a record (§9.1) | ✅ Topic-tied multiplier, with no spillover between topics |
 | Sample sizes and confidence (§4.3) | ✅ Shrinkage `n / (n + k)`, shown on each post |
 | More exposure for sharps (§4.3) | ✅ Up to 4x, plus out-of-network breakthrough |
-| Skill, not profit (§4.3) | 🟡 Calibration is in; CLV and risk-adjusted returns aren't yet |
-| Picks with thesis and lock (§4.1) | ✅ In the demo page and API (see below) |
+| Skill, not profit (§4.3) | ✅ CLV, excess return, start/sit edge and calibration; risk adjustment for stocks later |
+| Picks with thesis and lock (§4.1) | 🟡 Delayed-pick visibility is in the engine; posting and locking need the database |
 | Polymarket, Kalshi, brokerages (§4.2) | 🟡 Modeled, but with sample data, not real connections |
-| Sports betting and fantasy (§4.2, §4.5) | ❌ Not yet. They need sports topics and new skill measures (CLV, fantasy accuracy). |
+| Sports betting and fantasy (§4.2, §4.5) | 🟡 Topics and skill math are in; data connections aren't yet |
 | Verified humans, anti-AI rules (§4.1) | ❌ Not yet (needs accounts and sign-up first) |
 
-### Changes made 2026-11-29
+### Prototype changes, 2026-11-29 (before the port)
 - **Calibration in ranking:** the Brier score (already in the data) now feeds the skill blend, so accurate forecasters outrank lucky ones with the same ROI. A new "Calibration Weight" slider on the demo page controls it.
 - **Picks:** posts can optionally carry a pick (market, side, price at posting, thesis, live flag). Picks need a thesis of at least 20 characters, and the server sets the timestamp. Picks can't be changed after posting. Ordinary posts are unaffected.
 - **Sample sizes** are shown on every feed card and in the score trace, and returned by the API.
 - The leaderboard now sorts by blended skill instead of raw ROI.
 - Removed the duplicate single-file version (`merit_feed_app.py`) and the zip.
 
-### Known issue
-The ranking logic exists **twice**: in JavaScript inside the demo page and in Python in `merit_feed/`. **Decided:** it moves to a single TypeScript module inside the app ([architecture.md](architecture.md#ranking-engine)). Until then, both prototypes are frozen; don't add features to them.
+### Ported to TypeScript (2026-11-29)
+The ranking now lives in one place, `src/lib/ranking/`. The Python prototype was retired, and its tests were ported along with new ones. Skill now comes from the [scoring.md](scoring.md) metrics (CLV, excess return, start/sit edge), sports and fantasy topics were added, delayed picks stay hidden until visible, and feeds can be filtered by market tab.
 
 ---
 

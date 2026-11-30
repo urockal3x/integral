@@ -68,34 +68,41 @@ You now have the project at **Documents/integral**. The file list on the left si
 
 ## Step 5: See it running
 
-The interactive web page is a single file that runs entirely in your browser, with no setup needed.
+The app is a website that runs on your own computer while you work on it. You need **Node.js** once, then two commands.
 
-1. In VS Code's file list, open **merit-feed-platform → frontend**.
-2. Right-click **index.html** and choose **Reveal in Finder** (Mac) or **Reveal in File Explorer** (Windows).
-3. Double-click **index.html**. It opens in your web browser.
+### Install Node.js (one time)
 
-Try the four tabs (For You, Linked Accounts, Analytics, Architecture), publish a test post, and drag the sliders on the right to see the feed re-rank live. The page needs an internet connection because it loads its styling and charts from the web.
+1. Go to https://nodejs.org and download the **LTS** version.
+2. Run the installer and click **Next** / **Continue** through it.
+3. Restart VS Code.
 
-After you edit `index.html`, save the file and **refresh the browser tab** to see your change.
+### Start the app
 
-<details>
-<summary><strong>Optional: run the Python backend and tests</strong></summary>
+1. In VS Code, open a terminal: **Terminal → New Terminal**.
+2. The first time only, type this and press Enter. It downloads the app's building blocks and takes a minute:
+   ```bash
+   npm install
+   ```
+3. Start the app:
+   ```bash
+   npm run dev
+   ```
+4. Open http://localhost:3000 in your browser.
 
-This part needs Python 3.9 or newer (https://www.python.org/downloads/). It gives you a JSON API and tests, not a web page.
+You'll see the Integral feed with **sample data**: All / Sports / Prediction Markets / Stocks / Fantasy tabs, posts ranked by each author's verified skill in that topic, and locked picks. When you save a change to a file, the page updates by itself. To stop the app, click in the terminal and press `Ctrl + C`.
 
-In VS Code, open a terminal with **Terminal → New Terminal**, then run:
+### Run the tests
 
 ```bash
-cd merit-feed-platform
-python3 -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-
-pytest -v                                            # run the tests
-uvicorn merit_feed.server:app --reload --port 8000   # start the API
+npm test
 ```
 
-Then visit http://localhost:8000/docs in your browser. Press `Ctrl + C` in the terminal to stop the server.
+This checks that the ranking and scoring math still work. Run it after any change to `src/lib/`.
+
+<details>
+<summary><strong>The original MeritFeed demo page</strong></summary>
+
+John's first interactive prototype is kept at `prototype/meritfeed-demo.html`. Right-click it, choose **Reveal in Finder** (Mac) or **Reveal in File Explorer** (Windows), and double-click it to open it in your browser. It's frozen for reference; new work goes in the app.
 
 </details>
 
@@ -114,15 +121,15 @@ Yes, you can use Gemini directly in VS Code. Google makes a free extension calle
 
 ### Use it
 
-- **Chat:** click the Gemini icon and ask questions about the code, for example *"Explain what index.html does"* or *"Where is the ranking score calculated?"*
+- **Chat:** click the Gemini icon and ask questions about the code, for example *"Explain what src/lib/ranking/pipeline.ts does"* or *"Where is the ranking score calculated?"*
 - **Agent mode:** turn on the **Agent** toggle in the Gemini chat panel. In this mode Gemini can edit files for you. Describe what you want, and it proposes changes for you to accept or reject.
 - **Inline suggestions:** as you type, Gemini suggests code in grey text. Press `Tab` to accept.
 
 ### Tips for good results
 
-- **Be specific about which file.** Say *"In merit-feed-platform/frontend/index.html, add a fifth tab called Leaderboard that shows authors sorted by total reach."*
-- **Know that the ranking logic exists twice.** The web page (`frontend/index.html`) has its own JavaScript copy, and the Python backend (`merit-feed-platform/merit_feed/`) has a separate copy. Changing one does **not** change the other. If you change how ranking works, tell Gemini which one, or ask it to update both.
-- **Check before you keep.** Open the page in your browser and make sure the change works before you save it to GitHub.
+- **Be specific about which file.** Say *"In src/app/page.tsx, show the author's follower count next to their handle."*
+- **Know where things live.** Pages are in `src/app/`. The ranking engine is in `src/lib/ranking/` and the skill math is in `src/lib/scoring/`; both have tests. The plans are in `docs/`. Point Gemini at `docs/` when you want it to follow our decisions.
+- **Check before you keep.** Look at http://localhost:3000 and run `npm test` before you save a change to GitHub.
 - **Go one change at a time.** Small requests work better than "rebuild everything".
 
 > **Another option:** Google also offers **Gemini CLI**, which runs in the VS Code terminal and uses the same Google sign-in. The extension is easier to start with.
@@ -149,7 +156,7 @@ Refresh https://github.com/urockal3x/integral and you'll see your changes.
 1. Open VS Code. It reopens the project automatically, or use **File → Open Recent**.
 2. In Source Control, click **⋯ → Pull**.
 3. Make changes, by hand or with Gemini.
-4. Check them in the browser.
+4. Check them in the browser and run `npm test`.
 5. In Source Control, write a message, then **Commit**, then **Sync Changes**.
 
 ---
@@ -162,11 +169,12 @@ Refresh https://github.com/urockal3x/integral and you'll see your changes.
 | **"Updates were rejected"** when syncing | Someone else pushed first. Click **⋯ → Pull**, then **Sync Changes** again. |
 | **"Merge conflict"** | You and someone else changed the same lines. VS Code highlights both versions. Pick **Accept Current**, **Accept Incoming**, or **Accept Both**, save, then commit. You can also ask Gemini to *"help me resolve this merge conflict"*. |
 | **`git` not found** | Git isn't installed. Redo Step 2, then restart VS Code. |
-| **The page looks unstyled** | You're offline. It needs internet to load its styles. |
+| **`npm` not found** | Node.js isn't installed. Do "Install Node.js" in Step 5, then restart VS Code. |
+| **The app shows an error after you pull** | Someone added a new building block. Run `npm install` again, then `npm run dev`. |
 | **You broke something and want to undo it** | In Source Control, right-click the file and choose **Discard Changes**. This undoes everything since your last commit for that file. |
 
 ### Things to avoid
 
 - Don't commit passwords, API keys, or files like `.env`.
-- Don't commit the `.venv` folder (the project is already set up to ignore it).
+- Don't commit the `node_modules` or `.next` folders (the project is already set up to ignore them).
 - When in doubt, **Pull before you start** and **Commit often** in small pieces.

@@ -34,7 +34,8 @@ For Alex (from C++): TypeScript is JavaScript with static types, close to what y
   - Use the topic skill score from [scoring.md](scoring.md#4-turning-results-into-a-topic-skill-score) (CLV, excess return, fantasy accuracy) instead of raw ROI and alpha.
   - Brier comes only from picks with a stated probability.
 - It runs on the server when someone loads their feed. When there's real traffic, we can precompute scores in a scheduled job without changing the module.
-- **After the port**, `merit-feed-platform/` is deleted. The demo page is rebuilt as the app's feed page, with a "sample data" mode for showing people.
+- **Done 2026-11-29:** the port is in `src/lib/ranking/` (24 tests across ranking and scoring). The Python prototype is deleted, and John's demo page is kept at `prototype/meritfeed-demo.html` for reference. The app's home page (`src/app/page.tsx`) renders the ranked feed from sample data.
+- **Tuning to revisit with real data:** the "elite" scale per metric (`METRIC_SCALE` in `weights.ts`), and whether the boost should use the lower end of the 95% range instead of the shrunk average, so records that might still be luck get less of a boost.
 
 ## Data model (first draft)
 
