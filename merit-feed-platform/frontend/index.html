@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MeritFeed — Topic-Tied Market ROI For You Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    input[type="range"] { accent-color: #4f46e5; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen antialiased">
+  <!-- Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-800 bg-slate-950/90 backdrop-blur">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center shadow-lg shadow-indigo-600/30">
+          <i data-lucide="trending-up" class="w-5 h-5 text-white"></i>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">MeritFeed <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 ml-1">x-algorithm + Market ROI</span></h1>
+          <p class="text-xs text-slate-400">For You reach tied to verified Prediction &amp; Stock Market ROI per topic</p>
+        </div>
+      </div>
+
+      <nav class="flex items-center gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800" aria-label="Primary">
+        <button id="tabBtnFeed" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-indigo-600 text-white transition" data-tab="feed">For You Feed</button>
+        <button id="tabBtnAccounts" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:text-white transition" data-tab="accounts">Linked Accounts</button>
+        <button id="tabBtnAnalytics" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:text-white transition" data-tab="analytics">Reach &amp; Alpha</button>
+        <button id="tabBtnArch" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:text-white transition" data-tab="arch">Open-Source Blueprint</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <!-- Left / Main Column -->
+    <section class="lg:col-span-8 space-y-5">
+      <!-- TAB 1: FOR YOU FEED -->
+      <div id="tabFeed" class="space-y-5">
+        <!-- Composer -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-semibold text-slate-200 flex items-center gap-2">
+              <i data-lucide="pen-square" class="w-4 h-4 text-indigo-400"></i>
+              Publish &amp; Test Ranking
+            </h2>
+            <span class="text-xs text-slate-400">Runs full Home Mixer pipeline on submit</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+            <div>
+              <label for="composeAuthor" class="block text-xs font-medium text-slate-400 mb-1">Post As Author</label>
+              <select id="composeAuthor" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-indigo-500"></select>
+            </div>
+            <div>
+              <label for="composeTopic" class="block text-xs font-medium text-slate-400 mb-1">Post Topic (SimClusters)</label>
+              <select id="composeTopic" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-indigo-500">
+                <option value="AI &amp; Semis">AI &amp; Semis</option>
+                <option value="Macro &amp; Fed">Macro &amp; Fed</option>
+                <option value="Crypto &amp; DeFi">Crypto &amp; DeFi</option>
+                <option value="Biotech">Biotech</option>
+                <option value="Energy &amp; Commodities">Energy &amp; Commodities</option>
+              </select>
+            </div>
+          </div>
+          <div id="composeAuthorPreview" class="mb-3 px-3 py-2 rounded-xl bg-slate-950/70 border border-slate-800 text-xs text-slate-300 flex flex-wrap items-center justify-between gap-2"></div>
+          <textarea id="composeText" rows="2" placeholder="Share a thesis, prediction market call, or equity breakdown..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500 mb-3"></textarea>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="inline-flex items-center gap-2 text-xs text-slate-400 cursor-pointer">
+              <input id="composeHighEngagement" type="checkbox" class="rounded border-slate-700 bg-slate-950 text-indigo-600" />
+              Simulate viral engagement bait (high likes, low dwell)
+            </label>
+            <button id="publishBtn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition flex items-center gap-2">
+              <i data-lucide="send" class="w-4 h-4"></i>
+              Publish to For You
+            </button>
+          </div>
+        </div>
+
+        <!-- Topic Filter Pills -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div id="topicPills" class="flex flex-wrap gap-1.5"></div>
+          <div class="text-xs text-slate-400" id="feedStatsLabel">Showing 0 posts</div>
+        </div>
+
+        <!-- Ranked Feed List -->
+        <div id="feedList" class="space-y-3"></div>
+      </div>
+
+      <!-- TAB 2: LINKED TRADING ACCOUNTS -->
+      <div id="tabAccounts" class="hidden space-y-5">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-white flex items-center gap-2">
+                <i data-lucide="link" class="w-4 h-4 text-emerald-400"></i>
+                Link Trading Account / Sync Resolved Trade
+              </h2>
+              <p class="text-xs text-slate-400">Read-only OAuth/on-chain attestations feed <code class="text-slate-300">MarketROIOracleHydrator</code> and immediately update For You reach</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
+            <div>
+              <label for="syncAuthor" class="block text-slate-400 font-medium mb-1">Author</label>
+              <select id="syncAuthor" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100 focus:outline-none focus:border-indigo-500"></select>
+            </div>
+            <div>
+              <label for="syncPlatform" class="block text-slate-400 font-medium mb-1">Trading Venue</label>
+              <select id="syncPlatform" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100 focus:outline-none focus:border-indigo-500">
+                <option value="Polymarket|prediction">Polymarket (On-Chain)</option>
+                <option value="Kalshi|prediction">Kalshi (Read-Only API)</option>
+                <option value="Interactive Brokers|stock">Interactive Brokers (Plaid)</option>
+                <option value="Charles Schwab|stock">Charles Schwab (OAuth)</option>
+              </select>
+            </div>
+            <div>
+              <label for="syncTopic" class="block text-slate-400 font-medium mb-1">Topic Bucket</label>
+              <select id="syncTopic" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100 focus:outline-none focus:border-indigo-500">
+                <option value="AI &amp; Semis">AI &amp; Semis</option>
+                <option value="Macro &amp; Fed">Macro &amp; Fed</option>
+                <option value="Crypto &amp; DeFi">Crypto &amp; DeFi</option>
+                <option value="Biotech">Biotech</option>
+                <option value="Energy &amp; Commodities">Energy &amp; Commodities</option>
+              </select>
+            </div>
+            <div>
+              <label for="syncRoiInput" class="block text-slate-400 font-medium mb-1">Verified Trade ROI (%)</label>
+              <input id="syncRoiInput" type="number" value="65" min="-80" max="250" step="5" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100 font-mono focus:outline-none focus:border-indigo-500" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <span class="text-[11px] text-slate-400">Simulates syncing a newly resolved position into the author's topic ROI record</span>
+            <button id="syncTradeBtn" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-2">
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+              Sync Account &amp; Re-Rank Feed
+            </button>
+          </div>
+        </div>
+
+        <div id="linkedAccountsGrid" class="space-y-4"></div>
+      </div>
+
+      <!-- TAB 2: ANALYTICS -->
+      <div id="tabAnalytics" class="hidden space-y-5">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-base font-bold text-white">Estimated Reach vs. Topic-Verified Market ROI</h2>
+              <p class="text-xs text-slate-400">Posts with verified positive ROI in the post's exact topic capture outsized For You distribution</p>
+            </div>
+          </div>
+          <div class="relative h-72">
+            <canvas id="reachChart"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+          <h3 class="text-sm font-bold text-white mb-3">Author Track Records by Topic</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="text-slate-400 border-b border-slate-800">
+                <tr>
+                  <th class="py-2 pr-3">Author</th>
+                  <th class="py-2 pr-3">Topic</th>
+                  <th class="py-2 pr-3 text-right">Prediction ROI</th>
+                  <th class="py-2 pr-3 text-right">Stock Alpha</th>
+                  <th class="py-2 pr-3 text-right">Resolved Trades</th>
+                  <th class="py-2 text-right">Brier Score</th>
+                </tr>
+              </thead>
+              <tbody id="leaderboardBody" class="divide-y divide-slate-800/70"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: ARCHITECTURE -->
+      <div id="tabArch" class="hidden space-y-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-base font-bold text-white">Mapping Open-Source X Algorithm to MeritFeed</h2>
+            <div class="flex gap-2 text-xs">
+              <a href="https://github.com/xai-org/x-algorithm" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-indigo-300 border border-slate-700">xai-org/x-algorithm</a>
+              <a href="https://github.com/twitter/the-algorithm" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-indigo-300 border border-slate-700">twitter/the-algorithm</a>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+            <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800">
+              <div class="font-semibold text-indigo-400 mb-1">1. Candidate Sourcing (thunder/ + phoenix/ + simclusters/)</div>
+              <p class="text-slate-300 leading-relaxed">Combines in-network followed posts (<code class="text-slate-200">ThunderSource</code>) with out-of-network topic-clustered discovery (<code class="text-slate-200">PhoenixSource</code> &amp; <code class="text-slate-200">SimClusters</code>).</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800">
+              <div class="font-semibold text-emerald-400 mb-1">2. Topic &amp; Market ROI Hydration (New Extension)</div>
+              <p class="text-slate-300 leading-relaxed"><code class="text-slate-200">TopicClassifierHydrator</code> tags each post's market domain. <code class="text-slate-200">MarketROIOracleHydrator</code> fetches the author's verified Polymarket/Kalshi ROI &amp; brokerage alpha <em>strictly for that topic</em>.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800">
+              <div class="font-semibold text-amber-400 mb-1">3. Phoenix + TopicMarketROIScorer</div>
+              <p class="text-slate-300 leading-relaxed">Multiplies <code class="text-slate-200">PhoenixEngagementScorer</code> (reply 13.5, mutual reply 15, copy-link 14, quote 8, like 0.5, report -234) by <code class="text-slate-200">M_ROI</code> with Bayesian sample-size shrinkage <code class="text-slate-200">n / (n + k)</code>.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800">
+              <div class="font-semibold text-rose-400 mb-1">4. Filters &amp; Post-Scoring Adjustments</div>
+              <p class="text-slate-300 leading-relaxed">Drops posts &gt;48h old (<code class="text-slate-200">AgeFilter</code>), applies <code class="text-slate-200">AuthorDiversityDecay</code> (0.65^i), and lets high-ROI specialists break through the Out-of-Network discount.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Sidebar: Algorithm Tuner -->
+    <aside class="lg:col-span-4 space-y-5">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sticky top-20 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-white flex items-center gap-2">
+            <i data-lucide="sliders-horizontal" class="w-4 h-4 text-indigo-400"></i>
+            Home Mixer Weight Tuner
+          </h2>
+          <button id="resetWeightsBtn" class="text-xs text-indigo-400 hover:text-indigo-300 font-medium">Reset</button>
+        </div>
+
+        <div class="space-y-3.5 text-xs">
+          <div>
+            <div class="flex justify-between mb-1">
+              <span class="text-slate-300 font-medium">ROI Boost Strength</span>
+              <span id="valRoiStrength" class="font-mono text-indigo-300">1.80x</span>
+            </div>
+            <input id="sliderRoiStrength" type="range" min="0" max="3" step="0.1" value="1.8" class="w-full" />
+          </div>
+
+          <div>
+            <div class="flex justify-between mb-1">
+              <span class="text-slate-300 font-medium">Prediction Market Weight</span>
+              <span id="valPredWeight" class="font-mono text-emerald-300">55%</span>
+            </div>
+            <input id="sliderPredWeight" type="range" min="0" max="100" step="5" value="55" class="w-full" />
+            <p class="text-[11px] text-slate-500 mt-0.5">Stock Market Alpha Weight auto-balances to <span id="valStockWeight">45%</span></p>
+          </div>
+
+          <div>
+            <div class="flex justify-between mb-1">
+              <span class="text-slate-300 font-medium">Topic-Match Strictness</span>
+              <span id="valStrictness" class="font-mono text-amber-300">100%</span>
+            </div>
+            <input id="sliderStrictness" type="range" min="0" max="100" step="5" value="100" class="w-full" />
+            <p class="text-[11px] text-slate-500 mt-0.5">100% = zero cross-topic ROI spillover</p>
+          </div>
+
+          <div>
+            <div class="flex justify-between mb-1">
+              <span class="text-slate-300 font-medium">Sample-Size Shrinkage (k)</span>
+              <span id="valShrinkage" class="font-mono text-slate-200">10</span>
+            </div>
+            <input id="sliderShrinkage" type="range" min="1" max="30" step="1" value="10" class="w-full" />
+            <p class="text-[11px] text-slate-500 mt-0.5">Trades needed for 50% confidence weight</p>
+          </div>
+
+          <div>
+            <div class="flex justify-between mb-1">
+              <span class="text-slate-300 font-medium">Out-of-Network Discount</span>
+              <span id="valOonDiscount" class="font-mono text-slate-200">0.75x</span>
+            </div>
+            <input id="sliderOonDiscount" type="range" min="0.3" max="1.0" step="0.05" value="0.75" class="w-full" />
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-800 text-[11px] text-slate-400 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span>Age Cutoff Filter</span>
+            <span class="font-mono text-slate-200">48.0h</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span>Author Diversity Decay</span>
+            <span class="font-mono text-slate-200">0.65^i</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span>OON Breakthrough Threshold</span>
+            <span class="font-mono text-emerald-300">M_ROI &ge; 1.60x</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Pipeline Inspector Modal -->
+  <div id="inspectorModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-xl w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <i data-lucide="cpu" class="w-4 h-4 text-indigo-400"></i>
+          Pipeline Score Trace
+        </h3>
+        <button id="closeInspectorBtn" class="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="inspectorBody" class="space-y-3 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold shadow-lg"></div>
+
+  <script>
+    const TOPICS = ["All", "AI & Semis", "Macro & Fed", "Crypto & DeFi", "Biotech", "Energy & Commodities"];
+
+    const AUTHORS = {
+      a_ai: {
+        id: "a_ai",
+        handle: "@SiliconAlpha",
+        name: "Marcus Chen",
+        followers: 14200,
+        following: false,
+        linkedAccounts: [
+          { venue: "Polymarket", kind: "Prediction", ref: "0x7a4f...e92b", status: "On-Chain Verified", sample: "TSMC Q4 CapEx Beat (Yes) +78%" },
+          { venue: "Interactive Brokers", kind: "Equities", ref: "IBKR ••4910", status: "Plaid Read-Only", sample: "NVDA / TSM Long Basket +92% alpha" }
+        ],
+        topicRois: {
+          "AI & Semis": { predRoi: 0.78, predTrades: 35, stockAlpha: 0.92, stockTrades: 44, brier: 0.12 },
+          "Biotech": { predRoi: -0.28, predTrades: 14, stockAlpha: -0.19, stockTrades: 12, brier: 0.31 }
+        }
+      },
+      a_macro: {
+        id: "a_macro",
+        handle: "@RatesOracle",
+        name: "Elena Vance",
+        followers: 21500,
+        following: true,
+        linkedAccounts: [
+          { venue: "Kalshi", kind: "Prediction", ref: "API #K-8821", status: "OAuth Verified", sample: "FOMC Rate Hold Contracts +64%" },
+          { venue: "Charles Schwab", kind: "Equities", ref: "SCHW ••1042", status: "Plaid Read-Only", sample: "2Y/10Y Treasury ETFs +31% alpha" }
+        ],
+        topicRois: {
+          "Macro & Fed": { predRoi: 0.64, predTrades: 42, stockAlpha: 0.31, stockTrades: 28, brier: 0.14 },
+          "Energy & Commodities": { predRoi: 0.18, predTrades: 11, stockAlpha: 0.09, stockTrades: 9, brier: 0.20 }
+        }
+      },
+      a_bio: {
+        id: "a_bio",
+        handle: "@TrialTracker",
+        name: "Dr. Priya Nair",
+        followers: 8900,
+        following: false,
+        linkedAccounts: [
+          { venue: "Polymarket", kind: "Prediction", ref: "0x3c19...8b04", status: "On-Chain Verified", sample: "FDA PDUFA Approvals +85%" },
+          { venue: "Fidelity", kind: "Equities", ref: "FID ••6630", status: "Plaid Read-Only", sample: "XBI / Phase-3 Biotech +74% alpha" }
+        ],
+        topicRois: {
+          "Biotech": { predRoi: 0.85, predTrades: 29, stockAlpha: 0.74, stockTrades: 31, brier: 0.11 }
+        }
+      },
+      a_crypto: {
+        id: "a_crypto",
+        handle: "@OnChainArb",
+        name: "Liam O'Connor",
+        followers: 19300,
+        following: true,
+        linkedAccounts: [
+          { venue: "Polymarket", kind: "Prediction", ref: "0x91de...44c1", status: "On-Chain Verified", sample: "ETH/BTC Ratio & ETF Flows +52%" },
+          { venue: "Coinbase Prime", kind: "Equities/Spot", ref: "CB ••3108", status: "Read-Only API", sample: "ETH / COIN Basis +41% alpha" }
+        ],
+        topicRois: {
+          "Crypto & DeFi": { predRoi: 0.52, predTrades: 50, stockAlpha: 0.41, stockTrades: 19, brier: 0.16 }
+        }
+      },
+      a_hype: {
+        id: "a_hype",
+        handle: "@ViralCallsDaily",
+        name: "Viral Calls",
+        followers: 215000,
+        following: false,
+        linkedAccounts: [
+          { venue: "Polymarket", kind: "Prediction", ref: "0x09af...11d7", status: "On-Chain Verified", sample: "High-Leverage Calls -34% ROI" },
+          { venue: "Robinhood", kind: "Equities", ref: "RH ••7731", status: "Plaid Read-Only", sample: "Weekly OTM Options -27% alpha" }
+        ],
+        topicRois: {
+          "AI & Semis": { predRoi: -0.34, predTrades: 29, stockAlpha: -0.27, stockTrades: 33, brier: 0.34 },
+          "Crypto & DeFi": { predRoi: -0.41, predTrades: 24, stockAlpha: -0.22, stockTrades: 18, brier: 0.36 }
+        }
+      }
+    };
+
+    let POSTS = [
+      {
+        id: "p1",
+        authorId: "a_ai",
+        topic: "AI & Semis",
+        ageHours: 2.4,
+        text: "TSMC CoWoS packaging capacity checks point to another beat in HBM3e inference demand next quarter. Long-duration compute bottlenecks remain underpriced.",
+        actions: { like: 0.08, reply: 0.04, mutualReply: 0.02, repost: 0.03, quote: 0.03, copyLink: 0.04, dwell2m: 0.14, notInterested: 0.002, report: 0.0001 }
+      },
+      {
+        id: "p2",
+        authorId: "a_hype",
+        topic: "AI & Semis",
+        ageHours: 1.5,
+        text: "NVDA to $500 by Friday!! Guaranteed 10x AI breakout, smash like if you're holding!!",
+        actions: { like: 0.19, reply: 0.06, mutualReply: 0.005, repost: 0.05, quote: 0.02, copyLink: 0.01, dwell2m: 0.04, notInterested: 0.015, report: 0.001 }
+      },
+      {
+        id: "p3",
+        authorId: "a_macro",
+        topic: "Macro & Fed",
+        ageHours: 3.1,
+        text: "Kalshi FOMC hold odds at 78% underprice core services disinflation in Q1. Front-end 2Y yields look mispriced by ~18 bps.",
+        actions: { like: 0.07, reply: 0.035, mutualReply: 0.02, repost: 0.025, quote: 0.025, copyLink: 0.035, dwell2m: 0.13, notInterested: 0.002, report: 0.0001 }
+      },
+      {
+        id: "p4",
+        authorId: "a_ai",
+        topic: "Biotech",
+        ageHours: 3.8,
+        text: "Hot take on Phase 3 GLP-1 oral trial readouts next month — looks like an easy double from here.",
+        actions: { like: 0.07, reply: 0.03, mutualReply: 0.01, repost: 0.02, quote: 0.01, copyLink: 0.02, dwell2m: 0.08, notInterested: 0.004, report: 0.0002 }
+      },
+      {
+        id: "p5",
+        authorId: "a_bio",
+        topic: "Biotech",
+        ageHours: 4.2,
+        text: "PDUFA statistical power analysis: primary endpoint p-value margin is tight, but secondary biomarker concordance supports approval.",
+        actions: { like: 0.06, reply: 0.03, mutualReply: 0.015, repost: 0.02, quote: 0.025, copyLink: 0.04, dwell2m: 0.15, notInterested: 0.001, report: 0.0001 }
+      },
+      {
+        id: "p6",
+        authorId: "a_crypto",
+        topic: "Crypto & DeFi",
+        ageHours: 5.0,
+        text: "L2 sequencer fee compression post-upgrade is shifting MEV capture back to base-layer validators. Polymarket ETH/BTC ratio contract looks attractive.",
+        actions: { like: 0.07, reply: 0.03, mutualReply: 0.018, repost: 0.022, quote: 0.02, copyLink: 0.03, dwell2m: 0.11, notInterested: 0.002, report: 0.0001 }
+      }
+    ];
+
+    let state = {
+      activeTab: "feed",
+      selectedTopic: "All",
+      roiStrength: 1.8,
+      predWeight: 0.55,
+      strictness: 1.0,
+      shrinkageK: 10,
+      oonDiscount: 0.75,
+      lastRanked: []
+    };
+
+    let reachChart = null;
+
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+    function runPipeline() {
+      const stockWeight = 1.0 - state.predWeight;
+      const scored = POSTS.filter(p => p.ageHours <= 48).map(p => {
+        const author = AUTHORS[p.authorId];
+        const a = p.actions;
+        const baseScore = Math.max(
+          0.1,
+          a.like * 0.5 +
+          a.reply * 13.5 +
+          a.mutualReply * 15.0 +
+          a.repost * 2.0 +
+          a.quote * 8.0 +
+          a.copyLink * 14.0 +
+          a.dwell2m * 3.5 -
+          a.notInterested * 37.0 -
+          a.report * 234.0
+        );
+
+        const tRoi = author.topicRois[p.topic] || null;
+        let conf = 0;
+        let topicBlended = 0;
+        if (tRoi) {
+          const n = tRoi.predTrades + tRoi.stockTrades;
+          conf = n / (n + state.shrinkageK);
+          topicBlended = clamp(tRoi.predRoi, -0.8, 2.5) * state.predWeight + clamp(tRoi.stockAlpha, -0.8, 2.5) * stockWeight;
+        }
+
+        let globalRoi = 0;
+        const allTopics = Object.values(author.topicRois);
+        if (allTopics.length > 0 && state.strictness < 1.0) {
+          globalRoi = allTopics.reduce((acc, r) => acc + clamp(r.predRoi, -0.8, 2.5) * state.predWeight + clamp(r.stockAlpha, -0.8, 2.5) * stockWeight, 0) / allTopics.length;
+        }
+
+        const effectiveRoi = state.strictness * (conf * topicBlended) + (1.0 - state.strictness) * globalRoi;
+        const roiMultiplier = clamp(1.0 + effectiveRoi * state.roiStrength, 0.15, 4.0);
+        const prelimScore = baseScore * roiMultiplier;
+
+        return {
+          ...p,
+          author,
+          tRoi,
+          conf,
+          effectiveRoi,
+          baseScore,
+          roiMultiplier,
+          prelimScore
+        };
+      });
+
+      scored.sort((a, b) => b.prelimScore - a.prelimScore);
+
+      const authorCounts = {};
+      const finalRanked = scored.map(item => {
+        const idx = authorCounts[item.authorId] || 0;
+        authorCounts[item.authorId] = idx + 1;
+        const diversityFactor = Math.pow(0.65, idx);
+        const oonFactor = item.author.following ? 1.0 : (item.roiMultiplier >= 1.6 ? 1.0 : state.oonDiscount);
+        const finalScore = item.prelimScore * diversityFactor * oonFactor;
+        const estimatedReach = Math.round(Math.max(120, Math.pow(finalScore, 1.35) * 420 + item.author.followers * 0.18 * item.roiMultiplier));
+        return {
+          ...item,
+          diversityFactor,
+          oonFactor,
+          finalScore,
+          estimatedReach
+        };
+      });
+
+      finalRanked.sort((a, b) => b.finalScore - a.finalScore);
+      state.lastRanked = finalRanked;
+      return finalRanked;
+    }
+
+    function fmtPct(v) {
+      const sign = v >= 0 ? "+" : "";
+      return `${sign}${(v * 100).toFixed(0)}%`;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      setTimeout(() => el.classList.add("hidden"), 2600);
+    }
+
+    function renderComposerPreview() {
+      const authorId = document.getElementById("composeAuthor").value;
+      const topic = document.getElementById("composeTopic").value;
+      const author = AUTHORS[authorId];
+      const rec = author.topicRois[topic];
+      const preview = document.getElementById("composeAuthorPreview");
+      if (rec) {
+        const cls = rec.predRoi >= 0 ? "text-emerald-400" : "text-rose-400";
+        preview.innerHTML = `
+          <span>Verified in <strong>${topic}</strong>:</span>
+          <span class="${cls} font-mono font-semibold">Prediction ROI ${fmtPct(rec.predRoi)} (${rec.predTrades} mkts) &bull; Stock Alpha ${fmtPct(rec.stockAlpha)} (${rec.stockTrades} trades)</span>
+        `;
+      } else {
+        preview.innerHTML = `
+          <span>Verified in <strong>${topic}</strong>:</span>
+          <span class="text-amber-400 font-mono">No verified track record in this topic (1.00x neutral multiplier)</span>
+        `;
+      }
+    }
+
+    function renderFeed() {
+      const ranked = runPipeline();
+      const filtered = state.selectedTopic === "All" ? ranked : ranked.filter(p => p.topic === state.selectedTopic);
+      document.getElementById("feedStatsLabel").textContent = `Showing ${filtered.length} ranked posts`;
+
+      const listEl = document.getElementById("feedList");
+      listEl.innerHTML = filtered.map((p, idx) => {
+        const multBadge = p.roiMultiplier >= 1.3
+          ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
+          : p.roiMultiplier < 0.85
+            ? "bg-rose-500/15 text-rose-300 border-rose-500/30"
+            : "bg-slate-800 text-slate-300 border-slate-700";
+
+        const roiSummary = p.tRoi
+          ? `Pred ${fmtPct(p.tRoi.predRoi)} &bull; Stock ${fmtPct(p.tRoi.stockAlpha)}`
+          : "Unverified in topic";
+
+        const networkBadge = p.author.following
+          ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">Thunder (In-Network)</span>`
+          : `<span class="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">${p.roiMultiplier >= 1.6 ? "Phoenix OON Breakthrough" : "Phoenix OON"}</span>`;
+
+        return `
+          <article class="bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-2xl p-4 sm:p-5 transition">
+            <div class="flex flex-wrap items-start justify-between gap-2 mb-2.5">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-full bg-gradient-to-br from-indigo-500 to-slate-700 flex items-center justify-center text-xs font-bold text-white">
+                  #${idx + 1}
+                </div>
+                <div>
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-sm font-bold text-white">${p.author.name}</span>
+                    <span class="text-xs text-slate-400">${p.author.handle}</span>
+                    <span class="text-xs text-slate-500">&bull; ${p.ageHours.toFixed(1)}h</span>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                    <span class="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-200 font-medium">${p.topic}</span>
+                    ${networkBadge}
+                    <span class="text-[11px] px-2 py-0.5 rounded-full bg-slate-950 text-slate-300 border border-slate-800">${p.author.linkedAccounts.map(a => a.venue).join(" + ")}</span>
+                  </div>
+                </div>
+              </div>
+              <div class="text-right">
+                <div class="text-sm font-bold text-white font-mono">${p.estimatedReach.toLocaleString()} reach</div>
+                <div class="text-[11px] px-2 py-0.5 rounded-full border inline-block mt-1 font-mono ${multBadge}">
+                  ${p.roiMultiplier.toFixed(2)}x Topic ROI (${roiSummary})
+                </div>
+              </div>
+            </div>
+
+            <p class="text-sm text-slate-200 leading-relaxed mb-3">${p.text}</p>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-slate-800/80 text-xs text-slate-400">
+              <div class="flex items-center gap-4 font-mono">
+                <span>Phoenix Base: <strong class="text-slate-200">${p.baseScore.toFixed(2)}</strong></span>
+                <span>Final Score: <strong class="text-indigo-300">${p.finalScore.toFixed(2)}</strong></span>
+              </div>
+              <button class="inspect-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium transition" data-post-id="${p.id}">
+                Inspect Pipeline
+              </button>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      listEl.querySelectorAll(".inspect-btn").forEach(btn => {
+        btn.addEventListener("click", () => openInspector(btn.dataset.postId));
+      });
+    }
+
+    function openInspector(postId) {
+      const p = state.lastRanked.find(x => x.id === postId);
+      if (!p) return;
+      const body = document.getElementById("inspectorBody");
+      body.innerHTML = `
+        <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
+          <div class="font-semibold text-white mb-1">${p.author.name} (${p.author.handle}) &mdash; ${p.topic}</div>
+          <p class="text-slate-400">${p.text}</p>
+        </div>
+        <div class="space-y-2 font-mono">
+          <div class="flex justify-between p-2 rounded-lg bg-slate-950 border border-slate-800">
+            <span class="text-slate-400">1. Candidate Source</span>
+            <span class="text-slate-200">${p.author.following ? "Thunder (In-Network)" : "Phoenix + SimClusters (OON)"}</span>
+          </div>
+          <div class="flex justify-between p-2 rounded-lg bg-slate-950 border border-slate-800">
+            <span class="text-slate-400">2. Age Filter (&le;48h)</span>
+            <span class="text-emerald-400">PASSED (${p.ageHours.toFixed(1)}h)</span>
+          </div>
+          <div class="flex justify-between p-2 rounded-lg bg-slate-950 border border-slate-800">
+            <span class="text-slate-400">3. Phoenix Base Score</span>
+            <span class="text-slate-200">${p.baseScore.toFixed(3)}</span>
+          </div>
+          <div class="flex justify-between p-2 rounded-lg bg-slate-950 border border-slate-800">
+            <span class="text-slate-400">3b. Linked Trading Accounts</span>
+            <span class="text-emerald-300">${p.author.linkedAccounts.map(a => `${a.venue} (${a.ref})`).join(" • ")}</span>
+          </div>
+          <div class="flex justify-between p-2 rounded-lg bg-slate-950 border border-slate-800">
+            <span class="text-slate-400">4. Topic ROI Confidence (n/(n+k))</span>
+            <span class="text-slate-200">${(p.conf * 100).toFixed(0)}% (eff. ROI ${fmtPct(p.effectiveRoi)})</span>
+          </div>
+          <div class="flex justify-between p-2 rounded-lg bg-slate-950 border border-slate-800">
+            <span class="text-slate-400">5. Topic-Tied ROI Multiplier</span>
+            <span class="text-indigo-300 font-bold">${p.roiMultiplier.toFixed(2)}x</span>
+          </div>
+          <div class="flex justify-between p-2 rounded-lg bg-slate-950 border border-slate-800">
+            <span class="text-slate-400">6. Diversity &amp; OON Adjustment</span>
+            <span class="text-slate-200">${p.diversityFactor.toFixed(2)}x div &bull; ${p.oonFactor.toFixed(2)}x OON</span>
+          </div>
+          <div class="flex justify-between p-2.5 rounded-lg bg-indigo-950/50 border border-indigo-500/40">
+            <span class="text-indigo-200 font-semibold">Final Score &rarr; Est. Reach</span>
+            <span class="text-white font-bold">${p.finalScore.toFixed(2)} &rarr; ${p.estimatedReach.toLocaleString()}</span>
+          </div>
+        </div>
+      `;
+      document.getElementById("inspectorModal").classList.remove("hidden");
+    }
+
+    function renderAnalytics() {
+      const ranked = state.lastRanked.length ? state.lastRanked : runPipeline();
+      const ctx = document.getElementById("reachChart").getContext("2d");
+      if (reachChart) reachChart.destroy();
+
+      const labels = ranked.map(p => `${p.author.handle} (${p.topic})`);
+      const reaches = ranked.map(p => p.estimatedReach);
+      const colors = ranked.map(p => p.roiMultiplier >= 1.3 ? "#10b981" : p.roiMultiplier < 0.85 ? "#f43f5e" : "#6366f1");
+
+      reachChart = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [{
+            label: "Estimated For You Reach",
+            data: reaches,
+            backgroundColor: colors,
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            x: { ticks: { color: "#94a3b8", font: { size: 11 } }, grid: { display: false } },
+            y: { ticks: { color: "#94a3b8" }, grid: { color: "#1e293b" } }
+          }
+        }
+      });
+
+      const rows = [];
+      Object.values(AUTHORS).forEach(a => {
+        Object.entries(a.topicRois).forEach(([topic, r]) => {
+          rows.push({ author: a, topic, ...r });
+        });
+      });
+      rows.sort((a, b) => (b.predRoi + b.stockAlpha) - (a.predRoi + a.stockAlpha));
+
+      document.getElementById("leaderboardBody").innerHTML = rows.map(r => `
+        <tr>
+          <td class="py-2.5 pr-3 font-medium text-white">${r.author.name} <span class="text-slate-400">${r.author.handle}</span></td>
+          <td class="py-2.5 pr-3 text-slate-300">${r.topic}</td>
+          <td class="py-2.5 pr-3 text-right font-mono ${r.predRoi >= 0 ? "text-emerald-400" : "text-rose-400"}">${fmtPct(r.predRoi)}</td>
+          <td class="py-2.5 pr-3 text-right font-mono ${r.stockAlpha >= 0 ? "text-emerald-400" : "text-rose-400"}">${fmtPct(r.stockAlpha)}</td>
+          <td class="py-2.5 pr-3 text-right font-mono text-slate-300">${r.predTrades + r.stockTrades}</td>
+          <td class="py-2.5 text-right font-mono text-slate-300">${r.brier.toFixed(2)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function renderTopicPills() {
+      const el = document.getElementById("topicPills");
+      el.innerHTML = TOPICS.map(t => {
+        const active = state.selectedTopic === t;
+        const cls = active
+          ? "bg-indigo-600 text-white border-indigo-500"
+          : "bg-slate-900 text-slate-300 border-slate-800 hover:border-slate-700";
+        return `<button class="topic-pill px-3 py-1 rounded-full text-xs font-medium border transition ${cls}" data-topic="${t}">${t}</button>`;
+      }).join("");
+
+      el.querySelectorAll(".topic-pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.selectedTopic = btn.dataset.topic;
+          renderTopicPills();
+          renderFeed();
+        });
+      });
+    }
+
+    function renderLinkedAccounts() {
+      const ranked = state.lastRanked.length ? state.lastRanked : runPipeline();
+      const grid = document.getElementById("linkedAccountsGrid");
+      grid.innerHTML = Object.values(AUTHORS).map(author => {
+        const authorPosts = ranked.filter(p => p.authorId === author.id);
+        const totalReach = authorPosts.reduce((acc, p) => acc + p.estimatedReach, 0);
+        const accountRows = author.linkedAccounts.map(acc => `
+          <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs">
+            <div>
+              <span class="font-semibold text-white">${acc.venue}</span>
+              <span class="text-slate-400 ml-1.5 font-mono">${acc.ref}</span>
+              <span class="ml-2 text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">${acc.status}</span>
+            </div>
+            <div class="text-slate-300 font-mono">${acc.sample}</div>
+          </div>
+        `).join("");
+
+        const topicRows = Object.entries(author.topicRois).map(([topic, r]) => {
+          const matchingPost = authorPosts.find(p => p.topic === topic);
+          const reachText = matchingPost ? `${matchingPost.estimatedReach.toLocaleString()} reach (${matchingPost.roiMultiplier.toFixed(2)}x)` : "No active post";
+          return `
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs py-1.5 border-t border-slate-800/70">
+              <span class="font-medium text-slate-200">${topic}</span>
+              <div class="flex items-center gap-3 font-mono">
+                <span class="${r.predRoi >= 0 ? "text-emerald-400" : "text-rose-400"}">Pred ${fmtPct(r.predRoi)} (${r.predTrades})</span>
+                <span class="${r.stockAlpha >= 0 ? "text-emerald-400" : "text-rose-400"}">Stock ${fmtPct(r.stockAlpha)} (${r.stockTrades})</span>
+                <span class="text-indigo-300">${reachText}</span>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="text-sm font-bold text-white">${author.name} <span class="text-slate-400 font-normal">${author.handle}</span></div>
+                <div class="text-xs text-slate-400">${author.followers.toLocaleString()} followers &bull; ${authorPosts.length} active feed post(s)</div>
+              </div>
+              <div class="text-right">
+                <div class="text-xs text-slate-400">Total For You Reach</div>
+                <div class="text-base font-bold font-mono text-indigo-300">${totalReach.toLocaleString()}</div>
+              </div>
+            </div>
+            <div class="space-y-2">${accountRows}</div>
+            <div class="pt-1">${topicRows}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      document.getElementById("tabFeed").classList.toggle("hidden", tab !== "feed");
+      document.getElementById("tabAccounts").classList.toggle("hidden", tab !== "accounts");
+      document.getElementById("tabAnalytics").classList.toggle("hidden", tab !== "analytics");
+      document.getElementById("tabArch").classList.toggle("hidden", tab !== "arch");
+
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.className = active
+          ? "tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-indigo-600 text-white transition"
+          : "tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:text-white transition";
+      });
+
+      if (tab === "accounts") renderLinkedAccounts();
+      if (tab === "analytics") renderAnalytics();
+    }
+
+    function init() {
+      const authorSel = document.getElementById("composeAuthor");
+      authorSel.innerHTML = Object.values(AUTHORS)
+        .map(a => `<option value="${a.id}">${a.name} (${a.handle})</option>`)
+        .join("");
+
+      authorSel.addEventListener("change", renderComposerPreview);
+      document.getElementById("composeTopic").addEventListener("change", renderComposerPreview);
+
+      document.getElementById("publishBtn").addEventListener("click", () => {
+        const text = document.getElementById("composeText").value.trim();
+        if (!text) {
+          showToast("Enter post text before publishing.");
+          return;
+        }
+        const authorId = document.getElementById("composeAuthor").value;
+        const topic = document.getElementById("composeTopic").value;
+        const viralBait = document.getElementById("composeHighEngagement").checked;
+
+        POSTS.unshift({
+          id: "p_" + Date.now(),
+          authorId,
+          topic,
+          ageHours: 0.1,
+          text,
+          actions: viralBait
+            ? { like: 0.20, reply: 0.05, mutualReply: 0.005, repost: 0.05, quote: 0.015, copyLink: 0.01, dwell2m: 0.04, notInterested: 0.012, report: 0.0008 }
+            : { like: 0.08, reply: 0.04, mutualReply: 0.02, repost: 0.03, quote: 0.03, copyLink: 0.04, dwell2m: 0.14, notInterested: 0.002, report: 0.0001 }
+        });
+
+        document.getElementById("composeText").value = "";
+        renderFeed();
+        if (state.activeTab === "analytics") renderAnalytics();
+        showToast("Post ranked through Home Mixer pipeline!");
+      });
+
+      const bindSlider = (id, handler) => {
+        document.getElementById(id).addEventListener("input", e => {
+          handler(parseFloat(e.target.value));
+          renderFeed();
+          if (state.activeTab === "analytics") renderAnalytics();
+        });
+      };
+
+      bindSlider("sliderRoiStrength", v => {
+        state.roiStrength = v;
+        document.getElementById("valRoiStrength").textContent = v.toFixed(2) + "x";
+      });
+      bindSlider("sliderPredWeight", v => {
+        state.predWeight = v / 100;
+        document.getElementById("valPredWeight").textContent = v + "%";
+        document.getElementById("valStockWeight").textContent = (100 - v) + "%";
+      });
+      bindSlider("sliderStrictness", v => {
+        state.strictness = v / 100;
+        document.getElementById("valStrictness").textContent = v + "%";
+      });
+      bindSlider("sliderShrinkage", v => {
+        state.shrinkageK = v;
+        document.getElementById("valShrinkage").textContent = v;
+      });
+      bindSlider("sliderOonDiscount", v => {
+        state.oonDiscount = v;
+        document.getElementById("valOonDiscount").textContent = v.toFixed(2) + "x";
+      });
+
+      document.getElementById("resetWeightsBtn").addEventListener("click", () => {
+        state.roiStrength = 1.8;
+        state.predWeight = 0.55;
+        state.strictness = 1.0;
+        state.shrinkageK = 10;
+        state.oonDiscount = 0.75;
+        document.getElementById("sliderRoiStrength").value = 1.8;
+        document.getElementById("sliderPredWeight").value = 55;
+        document.getElementById("sliderStrictness").value = 100;
+        document.getElementById("sliderShrinkage").value = 10;
+        document.getElementById("sliderOonDiscount").value = 0.75;
+        document.getElementById("valRoiStrength").textContent = "1.80x";
+        document.getElementById("valPredWeight").textContent = "55%";
+        document.getElementById("valStockWeight").textContent = "45%";
+        document.getElementById("valStrictness").textContent = "100%";
+        document.getElementById("valShrinkage").textContent = "10";
+        document.getElementById("valOonDiscount").textContent = "0.75x";
+        renderFeed();
+        if (state.activeTab === "analytics") renderAnalytics();
+        showToast("Weights reset to defaults.");
+      });
+
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById("closeInspectorBtn").addEventListener("click", () => {
+        document.getElementById("inspectorModal").classList.add("hidden");
+      });
+
+      const syncAuthorSel = document.getElementById("syncAuthor");
+      syncAuthorSel.innerHTML = Object.values(AUTHORS)
+        .map(a => `<option value="${a.id}">${a.name} (${a.handle})</option>`)
+        .join("");
+
+      document.getElementById("syncTradeBtn").addEventListener("click", () => {
+        const authorId = syncAuthorSel.value;
+        const [venue, kind] = document.getElementById("syncPlatform").value.split("|");
+        const topic = document.getElementById("syncTopic").value;
+        const roiPct = parseFloat(document.getElementById("syncRoiInput").value);
+        if (isNaN(roiPct)) {
+          showToast("Enter a valid ROI percentage.");
+          return;
+        }
+        const roiDec = clamp(roiPct / 100, -0.8, 2.5);
+        const author = AUTHORS[authorId];
+        if (!author.topicRois[topic]) {
+          author.topicRois[topic] = { predRoi: 0, predTrades: 0, stockAlpha: 0, stockTrades: 0, brier: 0.20 };
+        }
+        const rec = author.topicRois[topic];
+        if (kind === "prediction") {
+          rec.predRoi = (rec.predRoi * rec.predTrades + roiDec) / (rec.predTrades + 1);
+          rec.predTrades += 1;
+        } else {
+          rec.stockAlpha = (rec.stockAlpha * rec.stockTrades + roiDec) / (rec.stockTrades + 1);
+          rec.stockTrades += 1;
+        }
+        if (!author.linkedAccounts.some(a => a.venue === venue)) {
+          author.linkedAccounts.push({
+            venue,
+            kind: kind === "prediction" ? "Prediction" : "Equities",
+            ref: "API-Synced",
+            status: "Verified",
+            sample: `${topic} ${roiPct >= 0 ? "+" : ""}${roiPct}%`
+          });
+        }
+        renderFeed();
+        renderComposerPreview();
+        renderLinkedAccounts();
+        if (state.activeTab === "analytics") renderAnalytics();
+        showToast(`Synced ${venue} (${topic} ${roiPct >= 0 ? "+" : ""}${roiPct}%) for ${author.handle}`);
+      });
+
+      renderComposerPreview();
+      renderTopicPills();
+      renderFeed();
+      renderLinkedAccounts();
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    window.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>
