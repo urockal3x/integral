@@ -1,0 +1,172 @@
+# Getting Started (No Git Experience Needed)
+
+This guide takes you from zero to:
+
+1. Getting a copy of this project onto your computer
+2. Opening it in VS Code
+3. Seeing the MeritFeed web page running
+4. Making your own changes with Gemini, then sending them back to GitHub
+
+It should take about 20–30 minutes the first time. After that, the daily routine is only a few clicks (see [Daily routine](#daily-routine)).
+
+---
+
+## A few words first
+
+- **GitHub** is the website that stores the project online: https://github.com/urockal3x/integral
+- **Git** is the program on your computer that downloads the project and sends your changes back up.
+- **Cloning** means downloading your own copy of the project, linked to GitHub so you can sync it later.
+- **A commit** is a saved snapshot of your changes, with a short note about what you did.
+- **Pushing** uploads your commits to GitHub. **Pulling** downloads everyone else's.
+
+---
+
+## Step 1: Get a GitHub account and access
+
+1. If you don't have one, sign up at https://github.com/signup (it's free).
+2. Anyone can download this project. To **upload** changes, the repo owner has to add you as a collaborator. Send them your GitHub username. They'll add it under **Settings → Collaborators**, and you'll get an email invite to accept.
+   - If you've already uploaded files to this repo on the GitHub website, you already have access.
+
+## Step 2: Install Git
+
+**Mac**
+1. Open **Terminal**. Press `Cmd + Space`, type `Terminal`, and press Enter.
+2. Type `git --version` and press Enter.
+3. If it shows a version number, you're done. If a box pops up asking to install "command line developer tools", click **Install** and wait for it to finish.
+
+**Windows**
+1. Download Git from https://git-scm.com/download/win
+2. Run the installer and click **Next** on every screen. The default settings are fine.
+
+## Step 3: Install VS Code
+
+1. Download VS Code from https://code.visualstudio.com and install it.
+   - **Mac:** open the downloaded file, then drag **Visual Studio Code** into your **Applications** folder.
+   - **Windows:** run the installer. When asked, tick **"Add to PATH"** and **"Open with Code"**.
+2. Open VS Code.
+
+## Step 4: Clone the project into your Documents folder
+
+1. In VS Code, open the **Command Palette**: `Cmd + Shift + P` (Mac) or `Ctrl + Shift + P` (Windows).
+2. Type **`Git: Clone`** and press Enter.
+3. Paste this address and press Enter:
+   ```
+   https://github.com/urockal3x/integral.git
+   ```
+4. A folder picker opens. Choose your **Documents** folder and click **Select as Repository Destination**.
+5. When VS Code asks **"Would you like to open the cloned repository?"**, click **Open**.
+6. If it asks **"Do you trust the authors of the files in this folder?"**, click **Yes, I trust the authors**.
+
+You now have the project at **Documents/integral**. The file list on the left side of VS Code shows everything in it.
+
+> **Prefer typing commands?** Do the same thing from a terminal:
+> ```bash
+> cd ~/Documents
+> git clone https://github.com/urockal3x/integral.git
+> code integral
+> ```
+
+## Step 5: See it running
+
+The interactive web page is a single file that runs entirely in your browser, with no setup needed.
+
+1. In VS Code's file list, open **merit-feed-platform → frontend**.
+2. Right-click **index.html** and choose **Reveal in Finder** (Mac) or **Reveal in File Explorer** (Windows).
+3. Double-click **index.html**. It opens in your web browser.
+
+Try the four tabs (For You, Linked Accounts, Analytics, Architecture), publish a test post, and drag the sliders on the right to see the feed re-rank live. The page needs an internet connection because it loads its styling and charts from the web.
+
+After you edit `index.html`, save the file and **refresh the browser tab** to see your change.
+
+<details>
+<summary><strong>Optional: run the Python backend and tests</strong></summary>
+
+This part needs Python 3.9 or newer (https://www.python.org/downloads/). It gives you a JSON API and tests, not a web page.
+
+In VS Code, open a terminal with **Terminal → New Terminal**, then run:
+
+```bash
+cd merit-feed-platform
+python3 -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+
+pytest -v                                            # run the tests
+uvicorn merit_feed.server:app --reload --port 8000   # start the API
+```
+
+Then visit http://localhost:8000/docs in your browser. Press `Ctrl + C` in the terminal to stop the server.
+
+</details>
+
+---
+
+## Step 6: Use Gemini inside VS Code
+
+Yes, you can use Gemini directly in VS Code. Google makes a free extension called **Gemini Code Assist**. If you sign in with the same Google account as your Gemini Pro subscription, you get higher usage limits.
+
+### Install it
+
+1. In VS Code, click the **Extensions** icon in the left sidebar (four little squares), or press `Cmd + Shift + X` (Mac) / `Ctrl + Shift + X` (Windows).
+2. Search for **Gemini Code Assist**. Install the one published by **Google**.
+3. A **Gemini** (sparkle) icon appears in the left sidebar. Click it and choose **Sign in with Google**.
+4. Sign in with the Google account that has your Gemini Pro subscription.
+
+### Use it
+
+- **Chat:** click the Gemini icon and ask questions about the code, for example *"Explain what index.html does"* or *"Where is the ranking score calculated?"*
+- **Agent mode:** turn on the **Agent** toggle in the Gemini chat panel. In this mode Gemini can edit files for you. Describe what you want, and it proposes changes for you to accept or reject.
+- **Inline suggestions:** as you type, Gemini suggests code in grey text. Press `Tab` to accept.
+
+### Tips for good results
+
+- **Be specific about which file.** Say *"In merit-feed-platform/frontend/index.html, add a fifth tab called Leaderboard that shows authors sorted by total reach."*
+- **Know that the ranking logic exists twice.** The web page (`frontend/index.html`) has its own JavaScript copy, and the Python backend (`merit-feed-platform/merit_feed/`) has a separate copy. Changing one does **not** change the other. If you change how ranking works, tell Gemini which one, or ask it to update both.
+- **Check before you keep.** Open the page in your browser and make sure the change works before you save it to GitHub.
+- **Go one change at a time.** Small requests work better than "rebuild everything".
+
+> **Another option:** Google also offers **Gemini CLI**, which runs in the VS Code terminal and uses the same Google sign-in. The extension is easier to start with.
+
+---
+
+## Step 7: Save your work and send it to GitHub
+
+Use VS Code's **Source Control** panel, the icon in the left sidebar that looks like a branching line. It shows a number when you have changes.
+
+1. **Pull first.** Click the **⋯** menu at the top of the Source Control panel and choose **Pull**. This downloads anyone else's recent changes so you don't overwrite them.
+2. **Review your changes.** Every file you or Gemini changed is listed. Click a file to see exactly what changed (red = removed, green = added).
+3. **Write a short message** in the box at the top that describes what you did, for example `Add leaderboard tab`.
+4. Click **Commit**. If VS Code asks *"There are no staged changes. Would you like to stage all your changes and commit them directly?"*, click **Yes**.
+5. Click **Sync Changes** (or **Publish Branch**) to upload to GitHub.
+6. The first time, VS Code asks you to **sign in to GitHub**. Click **Allow** and approve in your browser.
+
+Refresh https://github.com/urockal3x/integral and you'll see your changes.
+
+---
+
+## Daily routine
+
+1. Open VS Code. It reopens the project automatically, or use **File → Open Recent**.
+2. In Source Control, click **⋯ → Pull**.
+3. Make changes, by hand or with Gemini.
+4. Check them in the browser.
+5. In Source Control, write a message, then **Commit**, then **Sync Changes**.
+
+---
+
+## If something goes wrong
+
+| Problem | Fix |
+|---|---|
+| **"Permission denied"** or **403** when syncing | You haven't been added as a collaborator yet, or haven't accepted the email invite. See Step 1. |
+| **"Updates were rejected"** when syncing | Someone else pushed first. Click **⋯ → Pull**, then **Sync Changes** again. |
+| **"Merge conflict"** | You and someone else changed the same lines. VS Code highlights both versions. Pick **Accept Current**, **Accept Incoming**, or **Accept Both**, save, then commit. You can also ask Gemini to *"help me resolve this merge conflict"*. |
+| **`git` not found** | Git isn't installed. Redo Step 2, then restart VS Code. |
+| **The page looks unstyled** | You're offline. It needs internet to load its styles. |
+| **You broke something and want to undo it** | In Source Control, right-click the file and choose **Discard Changes**. This undoes everything since your last commit for that file. |
+
+### Things to avoid
+
+- Don't commit passwords, API keys, or files like `.env`.
+- Don't commit the `.venv` folder (the project is already set up to ignore it).
+- When in doubt, **Pull before you start** and **Commit often** in small pieces.
