@@ -1,10 +1,10 @@
 # Integral — Concept & Planning Document
 
-*Last updated: 2026-11-29. Shared working document for Alex and jmmclaurincs-wq.*
+*Last updated: 2026-11-29. Shared working document for Alex and John (jmmclaurincs-wq on GitHub).*
 
 How to use this doc: it's the one plan both of us build toward. Product ideas live here; the ranking engine (MeritFeed, §5) lives in [`merit-feed-platform/`](../merit-feed-platform/). When we decide something, update §2. When something is still open, add it to §7.
 
-*Origin: the idea, including the sportsbook, fantasy and tailing features, is jmmclaurincs-wq's. Alex wrote it down and fleshed it out, and both of us build on it from here.*
+*Origin: the idea, including the sportsbook, fantasy and tailing features, is John's. Alex wrote it down and fleshed it out, and both of us build on it from here.*
 
 ---
 
@@ -33,6 +33,15 @@ How to use this doc: it's the one plan both of us build toward. Product ideas li
 | Posts vs. picks | **Posts** are unrestricted, including live commentary ("TOUCHDOWN"). **Picks** are graded predictions that count toward a track record. A pick needs a written thesis and is timestamped and locked at the price when it's posted. |
 | Live picks | **Allowed.** They're graded at the live price at the moment of posting. |
 | Fade feature | **Dropped** (2026-11-29). Bad performers get less reach in the feed; there's no separate fade board. |
+| Feed layout | **"All" is the default feed**, mixing every market. Tabs for **Sports, Prediction Markets, Stocks and Fantasy** narrow it to one market, and topic filters (NFL, NBA, Macro…) narrow further. |
+| Launch scope | **All four markets from day one through picks.** Anyone can post graded picks in any market immediately. Linked-account imports roll out one provider at a time (order in [mvp-spec.md](mvp-spec.md)). |
+| Sports in ranking | **Yes.** Sports topics are added to the ranking engine, scored by closing line value (see [scoring.md](scoring.md)). |
+| Tech stack | **Next.js + TypeScript, Supabase (Postgres database, logins, real-time chat), hosted on Vercel.** Reasons in [architecture.md](architecture.md). |
+| Ranking logic | **One copy, in TypeScript, inside the app.** The Python and HTML prototypes are frozen until the port is done, then retired. |
+| Fantasy platform | Mostly **ESPN** now, switching to **Sleeper** next season. Build the Sleeper integration; ESPN import is optional. |
+| Paid picks | **Allowed later, only for proven sharps.** Eligibility needs a large, statistically meaningful record, not a hot streak (draft rules in [scoring.md](scoring.md#5-paid-picks-eligibility-draft)). **On hold** until the free product works and we've had legal review. |
+| Pick visibility | **Delayed by default** so sharps keep their edge. Picks are graded at the price when posted, so the delay doesn't hurt the sharp's record. Paying for instant access is a possible later feature (on hold with paid picks). |
+| Communities | **Yes, as a later phase:** Discord-style groups with chat and discussion, built around verified records (§4.6). |
 | Tailing | Users can tail sharps. |
 | Fantasy | Integrate **fantasy football and fantasy basketball** stats. |
 | Pikkit | Don't depend on it. Build on or integrate the underlying data sources. |
@@ -77,10 +86,12 @@ The individual pieces already exist. The opening is the combination.
 
 ### 4.3 Ranking & discovery
 - **Topic-tied reach:** a post's reach depends on the author's verified skill in that post's topic (built in MeritFeed, §5)
-- Rank on **skill, not raw profit**:
-  - Prediction markets: calibration (Brier score) *(built)*
-  - Sports: closing line value (CLV) *(not yet)*
-  - Stocks: risk-adjusted returns *(not yet; MeritFeed uses alpha for now)*
+- **Feed tabs:** All (default), Sports, Prediction Markets, Stocks, Fantasy, plus topic filters within each
+- Rank on **skill, not raw profit** (full method in [scoring.md](scoring.md)):
+  - Sports: closing line value (CLV)
+  - Prediction markets: CLV against the final pre-resolution price, plus calibration when a pick states a probability
+  - Stocks: return vs. a benchmark over the same period
+  - Fantasy: lineup efficiency and start/sit accuracy vs. consensus
 - Show **sample sizes and confidence** *(built)*
 - **More exposure for proven sharps** *(built)*, possibly with delayed publishing so their edge isn't destroyed
 - Honest **tail-performance stats** (what followers would have made, including slippage)
@@ -98,11 +109,19 @@ The individual pieces already exist. The opening is the combination.
 - Fantasy track record: draft grades, waiver and trade results, start/sit accuracy, projections vs. actuals
 - Player stats feed in-app
 
+### 4.6 Communities (Discord-style groups) — later phase
+Paid trading, betting and crypto groups mostly live on Discord today, and their leaders' records are almost never verified. Integral can offer the same kind of community with **every member's record visible and verified**.
+- **Communities** with **channels**: live chat, discussion threads, and a picks channel
+- **Picks and trades posted by members appear in the community automatically**, with verified-record badges
+- Roles (owner, moderator, member), invites, moderation and reporting
+- Paid communities later (on hold with paid picks)
+- **Growth idea:** an Integral bot for Discord that posts a member's verified record and picks into *existing* Discord servers. Groups already living on Discord can prove their record, and their members discover Integral.
+
 ---
 
 ## 5. Ranking Engine: MeritFeed
 
-*First prototype by jmmclaurincs-wq; we both extend it. Code: [`merit-feed-platform/`](../merit-feed-platform/).*
+*First prototype by John; we both extend it. Code: [`merit-feed-platform/`](../merit-feed-platform/).*
 
 MeritFeed is the "For You" feed ranking for Integral, and the part of the idea that's built so far. It turns "push sharps, not engagement bait" into a working algorithm: engagement still counts, but it's multiplied by the author's verified skill in the topic of the post. It has an interactive demo page. It's a prototype, so expect to reshape or replace parts of it as the rest of Integral gets built.
 
@@ -142,7 +161,7 @@ MeritFeed is the "For You" feed ranking for Integral, and the part of the idea t
 - Removed the duplicate single-file version (`merit_feed_app.py`) and the zip.
 
 ### Known issue
-The ranking logic exists **twice**: in JavaScript inside the demo page and in Python in `merit_feed/`. A change to one doesn't change the other, so every change has to be made in both (see §7).
+The ranking logic exists **twice**: in JavaScript inside the demo page and in Python in `merit_feed/`. **Decided:** it moves to a single TypeScript module inside the app ([architecture.md](architecture.md#ranking-engine)). Until then, both prototypes are frozen; don't add features to them.
 
 ---
 
@@ -167,13 +186,12 @@ The ranking logic exists **twice**: in JavaScript inside the demo page and in Py
 
 ## 7. Open Decisions
 
-1. **Launch market:** recommended order is prediction markets first, fantasy second, then brokerages, then sportsbooks. MeritFeed is already built around Polymarket and Kalshi, which supports starting there.
-2. **One copy of the ranking logic:** pick one source of truth. Options: the page calls the Python API; or the Python is the reference and the page is only a demo; or the ranking moves to JavaScript/TypeScript for both.
-3. **Tech stack:** MeritFeed uses Python + FastAPI. Do we keep that for the real backend? What do we use for the frontend and the database?
-4. **Sports in the feed:** add sports topics (NFL, NBA…) to MeritFeed, and decide how CLV and fantasy accuracy feed the skill score.
-5. **Fantasy platform:** which platform our leagues use (Sleeper is easiest).
-6. **Can sharps charge for picks?** Needs legal input.
-7. **Sharp visibility:** immediate vs. delayed posting of picks.
+The original seven were decided on 2026-11-29 (see §2). Still open:
+
+1. **Default pick delay:** how long, and whether sharps choose it (proposal in [mvp-spec.md](mvp-spec.md#pick-visibility)).
+2. **Sports odds data provider:** we need a paid odds feed to lock and grade sports picks honestly. Compare cost and coverage (options in [architecture.md](architecture.md#integrations)).
+3. **Paid-picks thresholds:** confirm the draft numbers in [scoring.md](scoring.md#5-paid-picks-eligibility-draft) when we take paid features off hold.
+4. **Polymarket for US users:** check which Polymarket platform US users actually trade on, and whether its data is public (see [architecture.md](architecture.md#integrations)).
 
 ---
 
@@ -209,13 +227,15 @@ The ranking logic exists **twice**: in JavaScript inside the demo page and in Py
 
 ## 10. Next Steps
 
-1. **Both of us read this doc**, then settle open decisions 1–3 together.
-2. **Fix the duplicated ranking logic** once we've chosen the approach (§7.2).
-3. **Connect one real data source:** read a real Polymarket wallet's history into MeritFeed instead of sample data.
-4. **Write a one-page MVP spec:** sign-up and human verification, one linked account type, a profile with a verified record, and a MeritFeed-ranked feed with picks.
-5. **Choose the stack** and draft the data model (users, linked accounts, positions/bets, picks, theses, rankings).
-6. Get SharpSports and OpticOdds pricing, if sportsbook sync is in scope early.
-7. **Book a short consult with a lawyer** before any monetization or paid-picks feature.
+Done 2026-11-29: decisions 1–7 made; MVP spec ([mvp-spec.md](mvp-spec.md)), stack and data model ([architecture.md](architecture.md)), and scoring methods ([scoring.md](scoring.md)) drafted.
+
+1. **Create free Supabase and Vercel accounts** (Alex or John), so the app has a database and a place to run.
+2. **Scaffold the app and port the ranking engine to TypeScript**, with tests matching the Python prototype's. Then retire the prototypes.
+3. **Build Milestone 1** from the MVP spec: sign-up, profiles, posts and picks, the ranked feed with tabs.
+4. **Connect Polymarket and Kalshi**, then test with our own accounts.
+5. **Choose a sports odds provider** (open decision 2) and add sports pick locking and grading.
+6. **Add Sleeper fantasy** before next season.
+7. **Later:** communities, brokerages, sportsbook sync, then paid features after a lawyer consult.
 
 ---
 

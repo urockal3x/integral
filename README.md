@@ -4,13 +4,16 @@
 
 X's feed rewards whatever gets the most engagement, so it rewards engagement bait. Integral's feed rewards people who are verifiably right about what they post about. That means people with real, linked track records in prediction markets, stocks, sports betting and fantasy sports.
 
-> **Status:** early prototype. The feed-ranking engine (MeritFeed) and an interactive demo page work with sample data. There are no real accounts or data connections yet.
+> **Status:** early prototype. The feed-ranking engine (MeritFeed) and an interactive demo page work with sample data. There are no real accounts or data connections yet. The real app (Next.js + Supabase) is next; see [docs/architecture.md](docs/architecture.md).
 
 ## Start here
 
 | If you want to… | Go to |
 |---|---|
 | Understand the product, decisions and roadmap | [docs/concept.md](docs/concept.md) |
+| See what we're building first | [docs/mvp-spec.md](docs/mvp-spec.md) |
+| See the tech stack and data model | [docs/architecture.md](docs/architecture.md) |
+| Understand how skill is measured (CLV, fantasy, stocks) | [docs/scoring.md](docs/scoring.md) |
 | Set up Git, VS Code and Gemini from scratch | [GETTING_STARTED.md](GETTING_STARTED.md) |
 | Dig into the ranking engine | [merit-feed-platform/README.md](merit-feed-platform/README.md) |
 
@@ -43,6 +46,9 @@ uvicorn merit_feed.server:app --reload --port 8000   # API at http://localhost:8
 
 ```
 docs/concept.md               Product concept, decisions, open questions, next steps
+docs/mvp-spec.md              What we build first, by milestone
+docs/architecture.md          Tech stack, data model, integrations
+docs/scoring.md               How skill is measured
 GETTING_STARTED.md            Beginner setup guide (Git, VS Code, Gemini)
 merit-feed-platform/
   frontend/index.html         Interactive demo page (self-contained)
@@ -50,4 +56,4 @@ merit-feed-platform/
   tests/                      Pipeline tests
 ```
 
-The ranking logic currently exists twice: in JavaScript inside the demo page and in Python in `merit_feed/`. If you change how ranking works, update both. See open decision 2 in [docs/concept.md](docs/concept.md#7-open-decisions).
+`merit-feed-platform/` is a **frozen prototype**. Its ranking logic is being ported to a single TypeScript module in the real app, so don't add features to it.
